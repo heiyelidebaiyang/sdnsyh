@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="format-detection" content="telephone=no">
+<title>授权码生成 · 云雪星球</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px 20px;
+background:radial-gradient(1200px 600px at 50% -10%,#efe4f7 0%,#f8f6fc 45%,#f4f2fa 100%);
+font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;color:#241a2e}
+.wrap{width:100%;max-width:420px}
+.card{background:#fff;border-radius:20px;padding:32px 26px 28px;
+box-shadow:0 18px 50px rgba(102,9,116,.14),0 2px 8px rgba(102,9,116,.06)}
+.brand{display:flex;align-items:center;gap:8px;margin-bottom:22px}
+.dot{width:8px;height:8px;border-radius:50%;background:#660974}
+.brand span{font-size:13px;letter-spacing:2px;color:#7a6b86}
+h1{font-size:22px;font-weight:600;letter-spacing:.5px;margin-bottom:8px;color:#2b1636}
+.sub{font-size:13px;color:#8a7c95;line-height:1.7;margin-bottom:24px}
+label{display:block;font-size:12px;color:#7a6b86;letter-spacing:1px;margin-bottom:8px}
+input{width:100%;height:50px;padding:0 16px;font-size:16px;border-radius:12px;
+border:1px solid #e3dbe9;background:#faf8fc;color:#2b1636;outline:none;transition:.2s;
+font-family:ui-monospace,Menlo,Consolas,monospace;-webkit-appearance:none}
+input:focus{border-color:#660974;background:#fff;box-shadow:0 0 0 3px rgba(102,9,116,.1)}
+button{width:100%;height:50px;margin-top:16px;border:0;border-radius:12px;cursor:pointer;
+background:linear-gradient(135deg,#660974,#8b3ba8);color:#fff;font-size:16px;font-weight:600;
+letter-spacing:1px;transition:.15s;box-shadow:0 8px 20px rgba(102,9,116,.25);
+-webkit-tap-highlight-color:transparent;font-family:inherit}
+button:active{transform:translateY(1px);box-shadow:0 4px 12px rgba(102,9,116,.2)}
+.err{color:#c0392b;font-size:13px;margin-top:10px;min-height:18px}
+.result{margin-top:20px;padding:20px 18px;border-radius:14px;
+background:linear-gradient(135deg,#f6effa,#fbf7fe);border:1px dashed #d9c6e4;display:none}
+.result.show{display:block;animation:pop .25s ease}
+@keyframes pop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.tip{font-size:12px;color:#9a8ca5;text-align:center;line-height:1.6}
+.code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:30px;font-weight:700;
+letter-spacing:4px;color:#3d0450;text-align:center;margin:8px 0 16px;word-break:break-all}
+.copy{display:block;margin:0 auto;width:auto;padding:0 20px;height:36px;font-size:13px;
+background:#fff;color:#660974;border:1px solid #d9c6e4;box-shadow:none;font-weight:500;letter-spacing:0}
+.foot{text-align:center;font-size:12px;color:#b0a5bb;margin-top:22px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card">
+    <div class="brand"><div class="dot"></div><span>云雪星球</span></div>
+    <h1>授权码生成</h1>
+    <p class="sub">输入你的设备 ID，即可获取对应的授权码。授权码与设备 ID 一一对应，请妥善保管。</p>
+    <label for="dev">设备 ID</label>
+    <input id="dev" type="text" placeholder="请输入设备 ID" autocomplete="off" spellcheck="false" maxlength="64">
+    <button id="btn" type="button">生成授权码</button>
+    <div class="err" id="err"></div>
+    <div class="result" id="res">
+      <p class="tip">你的授权码</p>
+      <div class="code" id="code">--------</div>
+      <button class="copy" id="copy" type="button">复制授权码</button>
+    </div>
+  </div>
+  <p class="foot">云雪星球 · 软件授权</p>
+</div>
+<script>
+(function(){
+"use strict";
+
+/* ===== 密钥（混淆存放，运行期还原，页面内无明文） ===== */
+var _a = "032f3402", _b = "2f3f686a686e", _x = 90;
+function _k(){
+  var s = _a + _b, o = "", i;
+  for (i = 0; i < s.length; i += 2) o += String.fromCharCode(parseInt(s.substr(i, 2), 16) ^ _x);
+  return o;
+}
+
+/* ===== 内联 MD5（无任何外部依赖） ===== */
+function _b2(s){
+  var u = encodeURIComponent(s), b = [], i, c;
+  for (i = 0; i < u.length; i++) {
+    c = u.charAt(i);
+    if (c === "%") { b.push(parseInt(u.substr(i + 1, 2), 16)); i += 2; }
+    else { b.push(c.charCodeAt(0)); }
+  }
+  return b;
+}
+function _add(a, b){ return (a + b) & 0xFFFFFFFF; }
+function _f1(a, b, c, d, x, s, t){ var n = a + ((b & c) | ((~b) & d)) + x + t; return ((n << s) | (n >>> (32 - s))) + b; }
+function _f2(a, b, c, d, x, s, t){ var n = a + ((b & d) | (c & (~d))) + x + t; return ((n << s) | (n >>> (32 - s))) + b; }
+function _f3(a, b, c, d, x, s, t){ var n = a + (b ^ c ^ d) + x + t; return ((n << s) | (n >>> (32 - s))) + b; }
+function _f4(a, b, c, d, x, s, t){ var n = a + (c ^ (b | (~d))) + x + t; return ((n << s) | (n >>> (32 - s))) + b; }
+function _cycle(x, k){
+  var a = x[0], b = x[1], c = x[2], d = x[3];
+  a = _f1(a,b,c,d,k[0],7,-680876936);  d = _f1(d,a,b,c,k[1],12,-389564586);
+  c = _f1(c,d,a,b,k[2],17,606105819);  b = _f1(b,c,d,a,k[3],22,-1044525330);
+  a = _f1(a,b,c,d,k[4],7,-176418897);  d = _f1(d,a,b,c,k[5],12,1200080426);
+  c = _f1(c,d,a,b,k[6],17,-1473231341);b = _f1(b,c,d,a,k[7],22,-45705983);
+  a = _f1(a,b,c,d,k[8],7,1770035416);  d = _f1(d,a,b,c,k[9],12,-1958414417);
+  c = _f1(c,d,a,b,k[10],17,-42063);    b = _f1(b,c,d,a,k[11],22,-1990404162);
+  a = _f1(a,b,c,d,k[12],7,1804603682); d = _f1(d,a,b,c,k[13],12,-40341101);
+  c = _f1(c,d,a,b,k[14],17,-1502002290);b = _f1(b,c,d,a,k[15],22,1236535329);
+
+  a = _f2(a,b,c,d,k[1],5,-165796510);  d = _f2(d,a,b,c,k[6],9,-1069501632);
+  c = _f2(c,d,a,b,k[11],14,643717713); b = _f2(b,c,d,a,k[0],20,-373897302);
+  a = _f2(a,b,c,d,k[5],5,-701558691);  d = _f2(d,a,b,c,k[10],9,38016083);
+  c = _f2(c,d,a,b,k[15],14,-660478335);b = _f2(b,c,d,a,k[4],20,-405537848);
+  a = _f2(a,b,c,d,k[9],5,568446438);   d = _f2(d,a,b,c,k[14],9,-1019803690);
+  c = _f2(c,d,a,b,k[3],14,-187363961); b = _f2(b,c,d,a,k[8],20,1163531501);
+  a = _f2(a,b,c,d,k[13],5,-1444681467);d = _f2(d,a,b,c,k[2],9,-51403784);
+  c = _f2(c,d,a,b,k[7],14,1735328473); b = _f2(b,c,d,a,k[12],20,-1926607734);
+
+  a = _f3(a,b,c,d,k[5],4,-378558);     d = _f3(d,a,b,c,k[8],11,-2022574463);
+  c = _f3(c,d,a,b,k[11],16,1839030562);b = _f3(b,c,d,a,k[14],23,-35309556);
+  a = _f3(a,b,c,d,k[1],4,-1530992060); d = _f3(d,a,b,c,k[4],11,1272893353);
+  c = _f3(c,d,a,b,k[7],16,-155497632); b = _f3(b,c,d,a,k[10],23,-1094730640);
+  a = _f3(a,b,c,d,k[13],4,681279174);  d = _f3(d,a,b,c,k[0],11,-358537222);
+  c = _f3(c,d,a,b,k[3],16,-722521979); b = _f3(b,c,d,a,k[6],23,76029189);
+  a = _f3(a,b,c,d,k[9],4,-640364487);  d = _f3(d,a,b,c,k[12],11,-421815835);
+  c = _f3(c,d,a,b,k[15],16,530742520); b = _f3(b,c,d,a,k[2],23,-995338651);
+
+  a = _f4(a,b,c,d,k[0],6,-198630844);  d = _f4(d,a,b,c,k[7],10,1126891415);
+  c = _f4(c,d,a,b,k[14],15,-1416354905);b = _f4(b,c,d,a,k[5],21,-57434055);
+  a = _f4(a,b,c,d,k[12],6,1700485571); d = _f4(d,a,b,c,k[3],10,-1894986606);
+  c = _f4(c,d,a,b,k[10],15,-1051523);  b = _f4(b,c,d,a,k[1],21,-2054922799);
+  a = _f4(a,b,c,d,k[8],6,1873313359);  d = _f4(d,a,b,c,k[15],10,-30611744);
+  c = _f4(c,d,a,b,k[6],15,-1560198380);b = _f4(b,c,d,a,k[13],21,1309151649);
+  a = _f4(a,b,c,d,k[4],6,-145523070);  d = _f4(d,a,b,c,k[11],10,-1120210379);
+  c = _f4(c,d,a,b,k[2],15,718787259);  b = _f4(b,c,d,a,k[9],21,-343485551);
+
+  x[0] = _add(a, x[0]); x[1] = _add(b, x[1]);
+  x[2] = _add(c, x[2]); x[3] = _add(d, x[3]);
+}
+function _md5(str){
+  var by = _b2(str), len = by.length, i, j;
+  var blocks = Math.floor((len + 8) / 64) + 1;
+  var w = [];
+  for (i = 0; i < blocks * 16; i++) w[i] = 0;
+  for (i = 0; i < len; i++) w[i >> 2] |= by[i] << ((i % 4) * 8);
+  w[len >> 2] |= 0x80 << ((len % 4) * 8);
+  var bits = len * 8;
+  w[blocks * 16 - 2] = bits & 0xFFFFFFFF;
+  w[blocks * 16 - 1] = Math.floor(bits / 4294967296);
+
+  var st = [1732584193, -271733879, -1732584194, 271733878];
+  for (j = 0; j < blocks; j++) _cycle(st, w.slice(j * 16, j * 16 + 16));
+
+  function h(n){
+    var s = "", t, c;
+    for (t = 0; t < 4; t++) { c = (n >>> (t * 8)) & 0xFF; s += ("0" + c.toString(16)).slice(-2); }
+    return s;
+  }
+  return h(st[0]) + h(st[1]) + h(st[2]) + h(st[3]);
+}
+
+/* ===== 生成授权码 ===== */
+function genCode(deviceId){
+  var raw = deviceId.replace(/^[\s\u3000]+|[\s\u3000]+$/g, "") + _k();
+  return _md5(raw).slice(0, 8).toUpperCase();
+}
+
+/* ===== 交互 ===== */
+var dev = document.getElementById("dev"),
+    err = document.getElementById("err"),
+    res = document.getElementById("res"),
+    codeEl = document.getElementById("code"),
+    btn = document.getElementById("btn"),
+    copyBtn = document.getElementById("copy"),
+    cur = "";
+
+function doneCopy(){
+  copyBtn.textContent = "已复制";
+  setTimeout(function(){ copyBtn.textContent = "复制授权码"; }, 1500);
+}
+function fallbackCopy(){
+  var t = document.createElement("textarea");
+  t.value = cur;
+  t.style.position = "fixed";
+  t.style.top = "-9999px";
+  document.body.appendChild(t);
+  t.select();
+  t.setSelectionRange(0, cur.length);
+  try { document.execCommand("copy"); doneCopy(); } catch (e) {}
+  document.body.removeChild(t);
+}
+function gen(){
+  var v = dev.value.replace(/^[\s\u3000]+|[\s\u3000]+$/g, "");
+  if (!v) { err.textContent = "设备 ID 不能为空"; res.className = "result"; return; }
+  err.textContent = "";
+  cur = genCode(v);
+  codeEl.textContent = cur;
+  res.className = "result show";
+}
+
+btn.addEventListener("click", gen);
+dev.addEventListener("keydown", function(e){ if (e.key === "Enter" || e.keyCode === 13) gen(); });
+copyBtn.addEventListener("click", function(){
+  if (!cur) return;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(cur).then(doneCopy, fallbackCopy);
+  } else {
+    fallbackCopy();
+  }
+});
+})();
+</script>
+</body>
+</html>

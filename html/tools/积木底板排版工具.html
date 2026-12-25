@@ -1,0 +1,3748 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>积木底板排版工具 · 墙面铺板设计</title>
+<link rel="preconnect" href="https://miaoda.feishu.cn">
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Sans+SC:wght@400;500;700&display=swap">
+<style>
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0;background:#eef1f5;color:#16202f;
+    font-family:'Noto Sans SC',-apple-system,BlinkMacSystemFont,'Segoe UI','Microsoft YaHei',sans-serif;
+    -webkit-font-smoothing:antialiased;overflow:hidden;
+  }
+  .app{display:flex;height:100vh;overflow:hidden}
+
+  /* ============ 侧栏 ============ */
+  .side{
+    width:318px;flex:0 0 318px;background:#fff;border-right:1px solid #e3e7ee;
+    overflow-y:auto;overflow-x:hidden;padding-bottom:28px;
+  }
+  .side::-webkit-scrollbar{width:8px}
+  .side::-webkit-scrollbar-thumb{background:#dde3ec;border-radius:8px}
+  .brand{
+    display:flex;gap:11px;align-items:center;padding:16px 18px 14px;
+    border-bottom:1px solid #eef1f6;position:sticky;top:0;background:#fff;z-index:3;
+  }
+  .logo{
+    width:36px;height:36px;border-radius:10px;flex:0 0 36px;
+    background:linear-gradient(138deg,#2f6feb,#63a0ff);
+    color:#fff;display:grid;place-items:center;
+    box-shadow:0 5px 12px rgba(47,111,235,.3);
+  }
+  .brand h1{font-size:15px;margin:0;letter-spacing:.3px;font-weight:700}
+  .brand p{font-size:11px;color:#98a2b3;margin:3px 0 0;letter-spacing:.2px}
+
+  section{padding:14px 18px;border-bottom:1px solid #f1f4f9}
+  section:last-child{border-bottom:0}
+  h3{
+    font-size:10.5px;font-weight:700;color:#98a2b3;letter-spacing:1.4px;
+    margin:0 0 10px;text-transform:uppercase;
+  }
+  .fields{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .f{display:flex;flex-direction:column;gap:4px;min-width:0}
+  .f.full{grid-column:1/-1}
+  .f label{font-size:11.5px;color:#7b8698;letter-spacing:.2px}
+  .f input,.f select{
+    height:32px;border:1px solid #dfe4ec;border-radius:8px;padding:0 9px;
+    font:inherit;font-size:13px;background:#fbfcfe;outline:none;color:#16202f;
+    width:100%;transition:border-color .15s,box-shadow .15s,background .15s;
+  }
+  .f input:focus,.f select:focus{
+    border-color:#2f6feb;background:#fff;box-shadow:0 0 0 3px rgba(47,111,235,.12)
+  }
+  .f .unit{position:relative}
+  .f .unit input{padding-right:26px}
+  .f .unit em{
+    position:absolute;right:9px;top:50%;transform:translateY(-50%);
+    font-style:normal;font-size:11px;color:#a8b1c1;pointer-events:none
+  }
+  .hintline{font-size:11.5px;color:#8a94a6;margin-top:7px;line-height:1.5}
+  .hintline b{color:#2f6feb;font-weight:600}
+
+  .seg{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;background:#f1f4f9;padding:3px;border-radius:9px;margin:9px 0 2px}
+  .seg.four{grid-template-columns:repeat(4,1fr)}
+  .seg.two{grid-template-columns:repeat(2,1fr)}
+  .seg button{
+    border:0;background:transparent;border-radius:7px;height:27px;font-size:12px;
+    color:#5b6678;cursor:pointer;font-family:inherit;transition:.15s
+  }
+  .seg button:hover{color:#2f6feb}
+  .seg button.on{background:#fff;color:#1f4fd8;font-weight:600;box-shadow:0 1px 3px rgba(25,45,90,.13)}
+
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}
+  .chips button{
+    height:27px;padding:0 9px;border-radius:8px;border:1px dashed #cfd7e5;background:#fff;
+    color:#54617a;font-size:12px;cursor:pointer;font-family:inherit;transition:.15s
+  }
+  .chips button:hover{border-color:#2f6feb;color:#2f6feb;background:#f5f9ff;border-style:solid}
+  .chips.presets{margin-top:8px}
+  .chips.presets button{border-style:solid;border-color:#e5eaf3;background:#f8fafe}
+
+  .check{display:flex;align-items:center;gap:8px;font-size:12.5px;color:#48566e;padding:5px 0;cursor:pointer;user-select:none}
+  .check input{
+    appearance:none;width:32px;height:18px;border-radius:20px;background:#dbe1ec;
+    position:relative;cursor:pointer;transition:.18s;flex:0 0 32px;margin:0
+  }
+  .check input::after{
+    content:'';position:absolute;width:14px;height:14px;border-radius:50%;background:#fff;
+    top:2px;left:2px;transition:.18s;box-shadow:0 1px 2px rgba(20,30,60,.2)
+  }
+  .check input:checked{background:#2f6feb}
+  .check input:checked::after{transform:translateX(14px)}
+
+  .obs-list{display:flex;flex-direction:column;gap:5px;margin-top:10px}
+  .obs{
+    display:flex;align-items:center;gap:8px;padding:7px 9px;border:1px solid #e6eaf1;
+    border-radius:9px;font-size:12.5px;cursor:pointer;background:#fff;transition:.13s
+  }
+  .obs:hover{border-color:#c3d2ee;background:#fafcff}
+  .obs.on{border-color:#2f6feb;background:#f3f8ff;box-shadow:0 0 0 2px rgba(47,111,235,.09)}
+  .obs .dot{width:9px;height:9px;border-radius:3px;background:#9db0cb;flex:0 0 9px}
+  .obs.on .dot{background:#2f6feb}
+  .obs .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .obs .sz{color:#a3acbc;font-size:11px;margin-left:auto;flex:0 0 auto;font-variant-numeric:tabular-nums}
+  .empty{font-size:11.5px;color:#a8b1c1;padding:10px 0;text-align:center}
+
+  .obs-editor{margin-top:10px;padding:11px;border:1px solid #dbe4f3;border-radius:11px;background:#f8fbff;display:none}
+  .obs-editor.on{display:block}
+  .obs-editor .act{display:flex;align-items:center;gap:8px;margin-top:9px}
+  .obs-editor .act .muted{font-size:10.5px;color:#a3acbc;line-height:1.35}
+
+  .btn{
+    height:32px;padding:0 13px;border-radius:9px;border:1px solid #dfe4ec;background:#fff;
+    font:inherit;font-size:12.5px;color:#33405a;cursor:pointer;
+    display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:.15s;
+    white-space:nowrap
+  }
+  .btn:hover{border-color:#b9c6dd;background:#f8faff}
+  .btn.primary{background:#2f6feb;border-color:#2f6feb;color:#fff;box-shadow:0 4px 11px rgba(47,111,235,.25)}
+  .btn.primary:hover{background:#2561d6;border-color:#2561d6}
+  .btn.danger{color:#d9483f;border-color:#f2cdc9;background:#fff8f7}
+  .btn.danger:hover{background:#ffeceb;border-color:#e9b3ad}
+  .btn.sm{height:28px;font-size:12px;padding:0 10px}
+
+  .stats{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+  .stat{background:#f7f9fd;border-radius:10px;padding:8px 10px;border:1px solid #f0f3f9}
+  .stat .k{font-size:10.5px;color:#98a2b3;letter-spacing:.3px}
+  .stat .v{font-size:16.5px;font-weight:700;margin-top:2px;font-variant-numeric:tabular-nums;letter-spacing:.2px}
+  .stat.accent{background:#f3f8ff;border-color:#e0ecff}
+  .stat.accent .v{color:#2f6feb}
+  .stat.warn{background:#fffbf3;border-color:#fbecd3}
+  .stat.warn .v{color:#cf7d0a}
+  .stat .v small{font-size:10.5px;font-weight:400;color:#a3acbc;margin-left:2px}
+
+  /* ============ 主区 ============ */
+  main{flex:1;display:flex;flex-direction:column;min-width:0}
+  .toolbar{
+    height:54px;display:flex;align-items:center;gap:9px;padding:0 14px;
+    background:#fff;border-bottom:1px solid #e3e7ee;flex:0 0 54px
+  }
+  .zoom{display:flex;align-items:center;gap:2px;background:#f4f6fa;border-radius:10px;padding:3px}
+  .zoom button{
+    width:27px;height:27px;border:0;background:transparent;border-radius:7px;cursor:pointer;
+    color:#46536a;font-size:15px;line-height:1;display:grid;place-items:center;font-family:inherit
+  }
+  .zoom button:hover{background:#fff;color:#2f6feb}
+  .zoom span{
+    font-size:11.5px;color:#5b6678;min-width:44px;text-align:center;
+    font-variant-numeric:tabular-nums;cursor:pointer
+  }
+  .spacer{flex:1}
+  .tsep{width:1px;height:22px;background:#e8ecf3;margin:0 3px}
+
+  .canvas-wrap{flex:1;position:relative;overflow:hidden;min-height:0}
+  #cv{display:block;width:100%;height:100%;touch-action:none}
+
+  .statusbar{
+    height:30px;display:flex;align-items:center;gap:16px;padding:0 14px;flex:0 0 30px;
+    font-size:11.5px;color:#93a0b4;background:#fff;border-top:1px solid #e9edf4;
+    font-variant-numeric:tabular-nums;overflow:hidden;white-space:nowrap
+  }
+  .statusbar b{color:#5b6678;font-weight:600}
+  .statusbar .kbd{
+    display:inline-block;padding:1px 5px;border-radius:4px;background:#f1f4f9;
+    border:1px solid #e3e8f1;font-size:10px;color:#7b8698;margin:0 1px
+  }
+
+  /* ============ 明细抽屉 ============ */
+  .drawer{position:absolute;inset:0;display:none;background:rgba(15,23,42,.26);z-index:6}
+  .drawer.on{display:block}
+  .drawer .panel{
+    position:absolute;right:0;top:0;bottom:0;width:min(760px,96%);background:#fff;
+    box-shadow:-10px 0 30px rgba(20,30,60,.16);display:flex;flex-direction:column;
+    animation:slideIn .22s ease
+  }
+  @keyframes slideIn{from{transform:translateX(24px);opacity:.6}to{transform:none;opacity:1}}
+  .drawer .head{
+    display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid #eef1f6
+  }
+  .drawer .head h4{margin:0;font-size:14px}
+  .drawer .head .cnt{font-size:11.5px;color:#98a2b3}
+  .drawer .body{flex:1;overflow:auto}
+  .drawer table{width:100%;border-collapse:collapse;font-size:12.5px}
+  .drawer th{
+    position:sticky;top:0;background:#f8fafd;text-align:left;font-weight:600;color:#7b8698;
+    font-size:11px;letter-spacing:.4px;padding:8px 12px;border-bottom:1px solid #eaf0f7;z-index:1
+  }
+  .drawer td{padding:7px 12px;border-bottom:1px solid #f4f7fb;color:#33405a;font-variant-numeric:tabular-nums}
+  .drawer tr:hover td{background:#fbfdff}
+  .drawer td.t-cut{color:#cf7d0a}
+  .drawer td.t-hole{color:#d9483f}
+  .drawer .foot{padding:10px 16px;border-top:1px solid #eef1f6;display:flex;gap:8px;justify-content:flex-end}
+  .remwrap{padding:12px 16px 14px;border-top:1px solid #eef1f6;background:#fcfdff;max-height:34vh;overflow:auto}
+  .remwrap .rtitle{font-size:12px;font-weight:600;color:#5b6678;margin-bottom:8px;letter-spacing:.3px}
+  .remwrap .obs-list{margin-top:2px}
+  .remwrap .obs{margin-bottom:5px}
+  .remwrap .obs .nm{display:flex;flex-direction:column;line-height:1.45}
+  .remwrap .obs .nm em{font-style:normal;font-size:10.5px;color:#a3acbc;letter-spacing:0}
+  .remwrap .obs.is-used{opacity:.62;background:#f7f9fc}
+  .remwrap details.remdone{margin-top:8px}
+  .remwrap details.remdone summary{cursor:pointer;font-size:11.5px;color:#7b8698;padding:4px 0;list-style:none}
+  .remwrap details.remdone summary::-webkit-details-marker{display:none}
+  .remwrap details.remdone summary:before{content:'▸ ';color:#b6bfcd}
+
+  /* ============ 下料图（每张板的裁切方案） ============ */
+  .cutmodal{position:fixed;inset:0;display:none;background:rgba(15,23,42,.36);z-index:30;align-items:center;justify-content:center;padding:22px}
+  .cutmodal.on{display:flex}
+  .cutmodal .box{
+    width:min(1120px,96vw);height:min(770px,92vh);background:#fff;border-radius:14px;overflow:hidden;
+    box-shadow:0 24px 64px rgba(16,28,60,.32);display:flex;flex-direction:column
+  }
+  .cutmodal .hd{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid #eef1f6;flex-wrap:wrap}
+  .cutmodal .hd h4{margin:0;font-size:14px}
+  .cutmodal .hd .sub{font-size:11.5px;color:#98a2b3}
+  .cutmodal .bd{flex:1;display:flex;min-height:0}
+  .cutmodal .lst{width:256px;flex:0 0 256px;border-right:1px solid #eef1f6;overflow:auto;padding:8px}
+  .cutmodal .lst .grp{font-size:10.5px;color:#a3acbc;letter-spacing:.4px;padding:6px 8px 4px}
+  .cutmodal .lst .it{padding:7px 10px;border-radius:9px;cursor:pointer;margin-bottom:4px;border:1px solid transparent}
+  .cutmodal .lst .it:hover{background:#f7faff}
+  .cutmodal .lst .it.on{background:#eef4ff;border-color:#c8daf9}
+  .cutmodal .lst .it .t{font-size:12.5px;font-weight:600;color:#2b3852;display:flex;justify-content:space-between;gap:6px}
+  .cutmodal .lst .it .t em{font-style:normal;font-size:10.5px;font-weight:500;color:#c07a12}
+  .cutmodal .lst .it .d{font-size:11px;color:#98a2b3;margin-top:2px}
+  .cutmodal .view{flex:1;overflow:auto;padding:16px 20px 22px}
+  .cutmodal .view .vh{font-size:13px;font-weight:600;color:#2b3852;margin-bottom:2px}
+  .cutmodal .view .vsub{font-size:11.5px;color:#98a2b3;margin-bottom:10px}
+  .cutmodal .view svg{display:block;width:100%;max-width:620px;max-height:430px;height:auto;margin:0 auto}
+  .cutmodal .view .legend{display:flex;gap:16px;flex-wrap:wrap;font-size:11.5px;color:#7b8698;margin-top:8px}
+  .cutmodal .view .legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+  .cutmodal .kv{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:14px}
+  .cutmodal .kv th{text-align:left;font-size:11px;font-weight:600;color:#7b8698;padding:6px 8px;background:#f8fafd;border-bottom:1px solid #eaf0f7}
+  .cutmodal .kv td{padding:6px 8px;border-bottom:1px solid #f4f7fb;color:#33405a;font-variant-numeric:tabular-nums}
+  .cutmodal .kv td.b{color:#2b5a92;font-weight:600}
+  .cutmodal .kv td.o{color:#b06914;font-weight:600}
+  .cutmodal .empty{padding:50px 20px;text-align:center;color:#98a2b3;font-size:13px}
+
+  /* ============ 打印导出 ============ */
+  #printArea{display:none}
+  @media print{
+    @page{size:A4 landscape;margin:6mm}
+    html,body{overflow:visible;background:#fff}
+    .app,.drawer,.toast,.cutmodal{display:none !important}
+    #printArea{display:block !important}
+    #printArea img{width:100%;height:auto;display:block}
+  }
+
+  .toast{
+    position:fixed;left:50%;bottom:44px;transform:translate(-50%,14px);
+    background:#16202f;color:#fff;font-size:12.5px;padding:9px 16px;border-radius:10px;
+    box-shadow:0 10px 26px rgba(15,23,42,.28);opacity:0;pointer-events:none;
+    transition:.24s;z-index:99
+  }
+  .toast.on{opacity:1;transform:translate(-50%,0)}
+
+  @media (max-width:1080px){
+    .side{width:280px;flex:0 0 280px}
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+  <!-- ==================== 侧栏 ==================== -->
+  <aside class="side">
+    <div class="brand">
+      <div class="logo">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none">
+          <rect x="2.5" y="8.5" width="12" height="12" rx="2" stroke="#fff" stroke-width="1.7"/>
+          <rect x="9.5" y="3.5" width="12" height="12" rx="2" stroke="#fff" stroke-width="1.7" opacity=".55"/>
+          <circle cx="6.5" cy="12.5" r="1.1" fill="#fff"/><circle cx="10.5" cy="12.5" r="1.1" fill="#fff"/>
+          <circle cx="6.5" cy="16.5" r="1.1" fill="#fff"/><circle cx="10.5" cy="16.5" r="1.1" fill="#fff"/>
+        </svg>
+      </div>
+      <div>
+        <h1>积木底板排版</h1>
+        <p>墙面铺板 · 插座避让 · 切割下料</p>
+      </div>
+    </div>
+
+    <!-- 铺板区域 -->
+    <section>
+      <h3>铺板区域</h3>
+      <div class="fields">
+        <div class="f full"><label>区域名称</label><input id="i-name" type="text" placeholder="如：客厅积木墙"></div>
+        <div class="f"><label>宽度</label><div class="unit"><input id="i-wallW" type="number" step="0.5" min="1"><em>cm</em></div></div>
+        <div class="f"><label>高度</label><div class="unit"><input id="i-wallH" type="number" step="0.5" min="1"><em>cm</em></div></div>
+      </div>
+      <div class="hintline" id="wallSum">墙 — × — cm</div>
+      <div class="hintline" id="edgeSum">各边长 —</div>
+      <div class="chips presets" id="wallPresets">
+        <button data-w="240" data-h="120">240×120</button>
+        <button data-w="256" data-h="128">256×128</button>
+        <button data-w="300" data-h="150">300×150</button>
+        <button data-w="360" data-h="180">360×180</button>
+      </div>
+      <div class="seg two" id="originSeg">
+        <button data-origin="bl">原点 左下</button>
+        <button data-origin="tl">原点 左上</button>
+      </div>
+      <div class="hintline" id="originHint">X 向右、Y 向上，从墙角起算</div>
+      <div class="seg two" id="shapeSeg">
+        <button data-shape="rect">矩形墙</button>
+        <button data-shape="poly">多边形墙</button>
+      </div>
+      <div class="act" style="margin:8px 0 6px">
+        <button class="btn sm primary" id="btnDraw">✏ 自己画轮廓</button>
+      </div>
+      <div class="hintline" id="drawHint">点「自己画轮廓」后，在图上依次点拐角，回到起点或双击闭合</div>
+      <div id="polyPanel" style="display:none">
+        <div class="act" style="margin:0 0 8px">
+          <button class="btn sm" id="btnRectPoly">改回矩形</button>
+        </div>
+        <div class="chips presets" id="polyPresets">
+          <button data-poly="L">L 形</button>
+          <button data-poly="slant">斜顶</button>
+          <button data-poly="trap">斜边</button>
+          <button data-poly="bay">带凹口</button>
+        </div>
+        <div class="hintline">拖动蓝点改轮廓 · 双击边线加点 · 选中顶点按 Delete 删除</div>
+        <div class="obs-list" id="vtxList"></div>
+        <div class="fields" id="vtxEdit" style="display:none">
+          <div class="f"><label>顶点 X</label><div class="unit"><input id="v-x" type="number" step="0.5"><em>cm</em></div></div>
+          <div class="f"><label>顶点 Y</label><div class="unit"><input id="v-y" type="number" step="0.5"><em>cm</em></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 底板规格 -->
+    <section>
+      <h3>底板规格</h3>
+      <div class="fields">
+        <div class="f"><label>板长</label><div class="unit"><input id="i-plateW" type="number" step="0.1" min="1"><em>cm</em></div></div>
+        <div class="f"><label>板宽</label><div class="unit"><input id="i-plateH" type="number" step="0.1" min="1"><em>cm</em></div></div>
+        <div class="f"><label>板缝</label><div class="unit"><input id="i-gap" type="number" step="0.1" min="0"><em>cm</em></div></div>
+        <div class="f"><label>颗粒间距</label><div class="unit"><input id="i-density" type="number" step="0.1" min="0.4"><em>cm</em></div></div>
+      </div>
+      <div class="hintline" id="plateHint">—</div>
+      <div class="seg four" id="modeSeg">
+        <button data-mode="auto" title="自动混排：同一面墙里横放、竖放交替使用">自动</button>
+        <button data-mode="normal">横向</button>
+        <button data-mode="rotated">纵向</button>
+        <button data-mode="stagger">错缝</button>
+      </div>
+      <div class="hintline" id="modeHint">自动混排：按位置逐块选横放或竖放，并以整板优先、余料优先来减少切割</div>
+      <label class="check" style="margin-top:6px"><input type="checkbox" id="c-remnant"><span>切割余料优先复用</span></label>
+      <div class="fields" style="margin-top:9px">
+        <div class="f"><label>起始偏移 X</label><div class="unit"><input id="i-offX" type="number" step="0.5"><em>cm</em></div></div>
+        <div class="f"><label id="lblOffY">起始偏移 Y</label><div class="unit"><input id="i-offY" type="number" step="0.5"><em>cm</em></div></div>
+      </div>
+    </section>
+
+    <!-- 插座遮挡 -->
+    <section>
+      <h3>插座 / 遮挡物</h3>
+      <div class="chips" id="addObs">
+        <button data-preset="socket">＋ 插座</button>
+        <button data-preset="switch">＋ 开关</button>
+        <button data-preset="window">＋ 窗</button>
+        <button data-preset="door">＋ 门</button>
+        <button data-preset="column">＋ 柱子</button>
+        <button data-preset="custom">＋ 自定义</button>
+      </div>
+      <div class="obs-list" id="obsList"></div>
+      <div class="obs-editor" id="obsEditor"></div>
+      <div class="chips" style="margin-top:9px">
+        <button id="btnClearObs">清空全部遮挡</button>
+      </div>
+    </section>
+
+    <!-- 显示 -->
+    <section>
+      <h3>显示与吸附</h3>
+      <label class="check"><input type="checkbox" id="c-stud"><span>颗粒凸点</span></label>
+      <label class="check"><input type="checkbox" id="c-label"><span>板号 / 切割标注</span></label>
+      <label class="check"><input type="checkbox" id="c-dim"><span>尺寸标注</span></label>
+      <label class="check"><input type="checkbox" id="c-obsdim"><span>遮挡尺寸（近边 / 离地）</span></label>
+      <div class="fields" style="margin-top:8px" id="obsDimWrap">
+        <div class="f full">
+          <label>遮挡标注方式</label>
+          <select id="i-obsdim">
+            <option value="edge">最近两侧边距离</option>
+            <option value="floor">离地高度 + 最近侧边</option>
+          </select>
+        </div>
+      </div>
+      <div class="fields" style="margin-top:8px">
+        <div class="f full">
+          <label>拖动吸附</label>
+          <select id="i-snap">
+            <option value="0">关闭吸附</option>
+            <option value="1">1 cm 网格</option>
+            <option value="0.8">0.8 cm（颗粒）</option>
+            <option value="5">5 cm 网格</option>
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <!-- 统计 -->
+    <section>
+      <h3>用量统计</h3>
+      <div class="stats">
+        <div class="stat accent"><div class="k">整板</div><div class="v" id="s-full">0</div></div>
+        <div class="stat warn"><div class="k">切割板</div><div class="v" id="s-cut">0</div></div>
+        <div class="stat"><div class="k">余料复用</div><div class="v" id="s-rem">0</div></div>
+        <div class="stat"><div class="k">合计块数</div><div class="v" id="s-total">0</div></div>
+        <div class="stat"><div class="k">新板用量</div><div class="v" id="s-plates">0</div></div>
+        <div class="stat"><div class="k">剩余余料</div><div class="v" id="s-remleft">0</div></div>
+        <div class="stat"><div class="k">开孔板</div><div class="v" id="s-hole">0</div></div>
+        <div class="stat"><div class="k">净面积</div><div class="v" id="s-net">0<small>m²</small></div></div>
+        <div class="stat"><div class="k">底板面积</div><div class="v" id="s-area">0<small>m²</small></div></div>
+        <div class="stat"><div class="k">损耗率</div><div class="v" id="s-waste">0<small>%</small></div></div>
+        <div class="stat"><div class="k">颗粒数约</div><div class="v" id="s-studs">0</div></div>
+      </div>
+    </section>
+
+    <!-- 方案库 -->
+    <section>
+      <h3>方案库</h3>
+      <div class="fields">
+        <div class="f full"><label>方案名称</label><input id="i-preset" type="text" placeholder="如：客厅东墙 L 形"></div>
+      </div>
+      <div class="chips" style="margin-top:8px">
+        <button id="btnSavePreset">保存当前方案</button>
+        <button id="btnExportJson">导出 JSON</button>
+        <button id="btnImportJson">导入 JSON</button>
+      </div>
+      <input type="file" id="fileImport" accept=".json,application/json" style="display:none">
+      <div class="obs-list" id="presetList"></div>
+      <div class="hintline">保存的内容＝墙面轮廓 / 尺寸 / 遮挡物 / 全部参数；存在本机浏览器，换电脑或备份用 JSON</div>
+    </section>
+  </aside>
+
+  <!-- ==================== 主画布区 ==================== -->
+  <main>
+    <div class="toolbar">
+      <div class="zoom">
+        <button id="z-out" title="缩小">−</button>
+        <span id="z-pct" title="点击恢复适应窗口">100%</span>
+        <button id="z-in" title="放大">＋</button>
+      </div>
+      <button class="btn sm" id="z-fit">适应窗口</button>
+      <div class="tsep"></div>
+      <button class="btn sm" id="btnDrawer">下料明细</button>
+      <button class="btn sm" id="btnCutPlan">✂ 下料图</button>
+      <div class="spacer"></div>
+      <button class="btn" id="btnClear">清空画布</button>
+      <button class="btn" id="btnReset">恢复默认</button>
+      <div class="tsep"></div>
+      <button class="btn" id="btnPng">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M12 16V4m0 12l-4-4m4 4l4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        导出 PNG
+      </button>
+      <button class="btn primary" id="btnPdf">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M6 9V3h12v6M6 18H4v-6h16v6h-2M6 14h12v7H6z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+        打印 / PDF
+      </button>
+    </div>
+
+    <div class="canvas-wrap" id="wrap">
+      <canvas id="cv"></canvas>
+
+      <div class="drawer" id="drawer">
+        <div class="panel">
+          <div class="head">
+            <h4>下料明细</h4>
+            <span class="cnt" id="tblCount">0</span>
+            <div class="spacer"></div>
+            <button class="btn sm" id="btnCopyTable">复制清单</button>
+            <button class="btn sm" id="btnCloseDrawer">关闭</button>
+          </div>
+          <div class="body">
+            <table>
+              <thead><tr><th>编号</th><th>类型</th><th>占位尺寸 (cm)</th><th>实际面积 (cm²)</th><th>位置 X / Y</th><th>切割位置（来源）</th><th>备注</th></tr></thead>
+              <tbody id="tblBody"></tbody>
+            </table>
+          </div>
+          <div class="remwrap" id="remWrap">
+            <div class="rtitle">剩余余料 <span id="remCount"></span></div>
+            <div class="obs-list" id="remList"></div>
+          </div>
+          <div class="foot"><span style="font-size:11.5px;color:#a3acbc;margin-right:auto">尺寸为该块实际占位（不含 0.2 cm 板缝）；「切割位置」是这块在该张板 / 那条余料上的左下角坐标，料的左下角为 (0, 0)，照它下刀即可</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="statusbar">
+      <span>拖动遮挡物可移动，四角拖动缩放；✏ 自己画轮廓可手绘墙面，多边形墙可拖蓝点改轮廓、双击边线加点</span>
+      <span class="spacer"></span>
+      <span>双击某块板看它所在整板的下料图 · 滚轮缩放 · 空白处拖动平移</span>
+      <span id="st-info"></span>
+    </div>
+  </main>
+</div>
+
+<div id="printArea"><img id="printImg" alt="积木底板排版图"></div>
+<div class="toast" id="toast"></div>
+
+<!-- 下料图：每张整板怎么切（点左侧选板，右侧看裁切方案） -->
+<div class="cutmodal" id="cutModal">
+  <div class="box">
+    <div class="hd">
+      <h4>下料图 · 每张板怎么切</h4>
+      <span class="sub" id="cutSub"></span>
+      <div class="spacer" style="flex:1"></div>
+      <button class="btn sm" id="btnCutFilter">只看要切的板</button>
+      <button class="btn sm" id="btnCutPng">导出这张</button>
+      <button class="btn sm" id="btnCutPngAll">导出全部</button>
+      <button class="btn sm" id="btnCutLocate">在画布上定位</button>
+      <button class="btn sm" id="btnCloseCut">关闭</button>
+    </div>
+    <div class="bd">
+      <div class="lst" id="cutList"></div>
+      <div class="view" id="cutView"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* =========================================================================
+   积木底板排版工具
+   尺寸单位统一为 cm，颗粒默认 0.8cm（乐高标准），51.2×25.6cm = 64×32 颗粒
+   ========================================================================= */
+
+const TAU = Math.PI * 2;
+const $ = id => document.getElementById(id);
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const mod = (a, b) => ((a % b) + b) % b;
+const fmt = n => {
+  const r = Math.round(n * 10) / 10;
+  return Number.isInteger(r) ? String(r) : r.toFixed(1);
+};
+const f2 = n => (Math.round(n * 100) / 100).toFixed(2);
+
+const PRESETS = {
+  socket: { name: '插座', w: 8.6,  h: 8.6,  color: '#7f8ea8' },
+  switch: { name: '开关', w: 8.6,  h: 8.6,  color: '#7fa88f' },
+  window: { name: '窗',   w: 120,  h: 140,  color: '#7fa0b8' },
+  door:   { name: '门',   w: 90,   h: 210,  color: '#b89a7f' },
+  column: { name: '柱子', w: 40,   h: 40,   color: '#a89a8f' },
+  custom: { name: '遮挡', w: 20,   h: 20,   color: '#8a94a6' }
+};
+
+/* ---------------- 状态 ---------------- */
+const DEFAULT_STATE = () => ({
+  name: '客厅积木墙',
+  wallW: 240,
+  wallH: 120,
+  plateW: 51.2,
+  plateH: 25.6,
+  gap: 0.2,
+  density: 0.8,
+  mode: 'auto',          // auto 自动混排 | normal 横向 | rotated 纵向 | stagger 错缝
+  useRemnant: true,      // 优先使用切割余料
+  offX: 0,
+  offY: 0,
+  shape: 'rect',        // rect | poly
+  points: null,         // 多边形顶点（cm）
+  origin: 'bl',         // bl 左下原点 / tl 左上原点
+  showObsDim: true,     // 遮挡物尺寸标注
+  obsDimMode: 'edge',   // edge 最近两侧边 / floor 离地高度
+  showStud: true,
+  showLabel: true,
+  showDim: true,
+  snap: 1,
+  obstacles: [{ id: 'ob1', name: '插座1', type: 'socket', x: 74.3, y: 14, w: 8.6, h: 8.6 }]
+});
+
+const STORE_KEY = 'jimu-paiban-v1';
+let S = DEFAULT_STATE();
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORE_KEY);
+    if (!raw) return;
+    const obj = JSON.parse(raw);
+    if (obj && typeof obj === 'object') S = Object.assign(DEFAULT_STATE(), obj);
+    if (!Array.isArray(S.obstacles)) S.obstacles = [];
+    if (S.origin !== 'bl' && S.origin !== 'tl') S.origin = 'bl';
+    // 旧版本存档没有这些字段：升级到「自动混排 + 余料复用」
+    if (obj.mode === undefined || obj.useRemnant === undefined) {
+      S.mode = 'auto';
+      S.useRemnant = true;
+    }
+  } catch (e) { /* 忽略损坏的本地缓存 */ }
+}
+let saveTimer = null;
+function save() {
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => {
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(S)); } catch (e) {}
+  }, 260);
+}
+
+/* ---------------- 视图 ---------------- */
+const view = { scale: 4, ox: 60, oy: 40, fitScale: 4, zoomed: false };
+let pieces = [];
+let stats = { full: 0, cut: 0, total: 0, hole: 0, net: 0, area: 0, waste: 0, studs: 0, obsArea: 0 };
+let editorId = null;
+
+const cv = $('cv');
+const ctx = cv.getContext('2d', { alpha: false });
+let dpr = Math.min(2.5, window.devicePixelRatio || 1);
+
+/* =========================================================================
+   排版计算
+   ========================================================================= */
+function rectHit(a, b) {
+  return !(a.x + a.w <= b.x + 1e-6 || b.x + b.w <= a.x + 1e-6 ||
+           a.y + a.h <= b.y + 1e-6 || b.y + b.h <= a.y + 1e-6);
+}
+
+/* =========================================================================
+   多边形几何（墙面轮廓支持任意简单多边形）
+   ========================================================================= */
+let wall = { pts: [], bb: { x: 0, y: 0, w: 0, h: 0 }, tris: [], area: 0 };
+
+function rectPoints() {
+  const W = S.wallW, H = S.wallH;
+  return [{ x: 0, y: 0 }, { x: W, y: 0 }, { x: W, y: H }, { x: 0, y: H }];
+}
+function getPoints() {
+  if (S.shape === 'poly' && Array.isArray(S.points) && S.points.length >= 3) {
+    return S.points.map(p => ({ x: +p.x, y: +p.y }));
+  }
+  return rectPoints();
+}
+function bboxOf(pts) {
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  for (const p of pts) {
+    x0 = Math.min(x0, p.x); y0 = Math.min(y0, p.y);
+    x1 = Math.max(x1, p.x); y1 = Math.max(y1, p.y);
+  }
+  if (!isFinite(x0)) return { x: 0, y: 0, w: 0, h: 0 };
+  return { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
+}
+function signedArea(pts) {
+  let a = 0;
+  for (let i = 0; i < pts.length; i++) {
+    const p = pts[i], q = pts[(i + 1) % pts.length];
+    a += p.x * q.y - q.x * p.y;
+  }
+  return a / 2;
+}
+const polyArea = pts => Math.abs(signedArea(pts));
+const cross3 = (a, b, c) => (b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x);
+
+function pointInTri(p, a, b, c) {
+  const d1 = cross3(a, b, p), d2 = cross3(b, c, p), d3 = cross3(c, a, p);
+  const neg = d1 < -1e-9 || d2 < -1e-9 || d3 < -1e-9;
+  const pos = d1 > 1e-9 || d2 > 1e-9 || d3 > 1e-9;
+  return !(neg && pos);
+}
+
+/** 耳切法把简单多边形切成三角形（CCW） */
+function triangulate(ptsIn) {
+  const pts = ptsIn.map(p => ({ x: +p.x, y: +p.y }));
+  if (pts.length < 3) return [];
+  if (signedArea(pts) < 0) pts.reverse();
+  const idx = pts.map((_, i) => i);
+  const tris = [];
+  let guard = 0;
+  while (idx.length > 3 && guard++ < 3000) {
+    let done = false;
+    for (let i = 0; i < idx.length; i++) {
+      const i0 = idx[(i - 1 + idx.length) % idx.length];
+      const i1 = idx[i];
+      const i2 = idx[(i + 1) % idx.length];
+      const a = pts[i0], b = pts[i1], c = pts[i2];
+      if (cross3(a, b, c) <= 1e-9) continue;       // 反射角
+      let ok = true;
+      for (const j of idx) {
+        if (j === i0 || j === i1 || j === i2) continue;
+        if (pointInTri(pts[j], a, b, c)) { ok = false; break; }
+      }
+      if (!ok) continue;
+      tris.push([a, b, c]);
+      idx.splice(i, 1);
+      done = true;
+      break;
+    }
+    if (!done) break;
+  }
+  if (idx.length === 3) tris.push([pts[idx[0]], pts[idx[1]], pts[idx[2]]]);
+  return tris;
+}
+
+/** 用凸多边形（三角形）裁剪矩形，返回结果多边形 */
+function clipRectByTri(rect, tri) {
+  let out = [
+    { x: rect.x, y: rect.y },
+    { x: rect.x + rect.w, y: rect.y },
+    { x: rect.x + rect.w, y: rect.y + rect.h },
+    { x: rect.x, y: rect.y + rect.h }
+  ];
+  for (let i = 0; i < 3; i++) {
+    const a = tri[i], b = tri[(i + 1) % 3];
+    const input = out;
+    out = [];
+    if (!input.length) return [];
+    for (let j = 0; j < input.length; j++) {
+      const P = input[j], Q = input[(j + 1) % input.length];
+      const dp = cross3(a, b, P), dq = cross3(a, b, Q);
+      if (dp >= -1e-9) out.push(P);
+      if ((dp > 1e-9 && dq < -1e-9) || (dp < -1e-9 && dq > 1e-9)) {
+        const t = dp / (dp - dq);
+        out.push({ x: P.x + (Q.x - P.x) * t, y: P.y + (Q.y - P.y) * t });
+      }
+    }
+  }
+  return out;
+}
+
+/** 矩形与墙面多边形的相交面积 */
+function rectPolyArea(rect, tris) {
+  if (rect.w <= 0 || rect.h <= 0) return 0;
+  let s = 0;
+  for (const tri of tris) {
+    const poly = clipRectByTri(rect, tri);
+    if (poly.length >= 3) s += Math.abs(signedArea(poly));
+  }
+  return s;
+}
+
+/* ---- 用户坐标：原点可设在墙面左下角（Y 向上）或左上角（Y 向下） ---- */
+function wallBB() {
+  const pts = (wall.pts && wall.pts.length >= 3) ? wall.pts : getPoints();
+  return bboxOf(pts);
+}
+function ux(x) { return x - wallBB().x; }
+function uy(yTop, h) {
+  const bb = wallBB();
+  return S.origin === 'bl' ? (bb.y + bb.h) - (yTop + (h || 0)) : (yTop - bb.y);
+}
+function fromUx(v) { return wallBB().x + v; }
+function fromUy(v, h) {
+  const bb = wallBB();
+  return S.origin === 'bl' ? (bb.y + bb.h) - v - (h || 0) : (bb.y + v);
+}
+
+function pathOf(g, pts, v) {  const p = new Path2D();
+  p.moveTo(v.ox + pts[0].x * v.scale, v.oy + pts[0].y * v.scale);
+  for (let i = 1; i < pts.length; i++) {
+    p.lineTo(v.ox + pts[i].x * v.scale, v.oy + pts[i].y * v.scale);
+  }
+  p.closePath();
+  return p;
+}
+
+/** 三角化前清理重复点，避免退化边让耳切卡住 */
+function cleanPts(pts) {
+  const out = [];
+  for (const p of pts) {
+    const q = out[out.length - 1];
+    if (!q || Math.abs(p.x - q.x) > 0.02 || Math.abs(p.y - q.y) > 0.02) out.push({ x: p.x, y: p.y });
+  }
+  while (out.length > 1) {
+    const a = out[0], b = out[out.length - 1];
+    if (Math.abs(a.x - b.x) <= 0.02 && Math.abs(a.y - b.y) <= 0.02) out.pop(); else break;
+  }
+  return out.length >= 3 ? out : pts;
+}
+
+/** 退化多边形（自交、重复点）时的兜底：用采样估面积，保证还能出板 */
+function pointInPoly(p, pts) {
+  let inside = false;
+  for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+    const xi = pts[i].x, yi = pts[i].y, xj = pts[j].x, yj = pts[j].y;
+    if (((yi > p.y) !== (yj > p.y)) && (p.x < (xj - xi) * (p.y - yi) / ((yj - yi) || 1e-9) + xi)) inside = !inside;
+  }
+  return inside;
+}
+function rectPolyAreaSample(rect, pts) {
+  const N = 4;
+  let hit = 0;
+  for (let j = 0; j < N; j++) {
+    for (let i = 0; i < N; i++) {
+      if (pointInPoly({ x: rect.x + (i + 0.5) / N * rect.w, y: rect.y + (j + 0.5) / N * rect.h }, pts)) hit++;
+    }
+  }
+  return rect.w * rect.h * hit / (N * N);
+}
+
+let material = { plates: 0, left: [] };
+
+/* 横向 / 纵向 / 错缝：按网格铺，边缘由外框裁出切板 */
+function buildGrid(bb, areaOf) {
+  const EPS = 1e-6;
+  const g = Math.max(0, S.gap);
+  const pw = S.mode === 'rotated' ? S.plateH : S.plateW;
+  const ph = S.mode === 'rotated' ? S.plateW : S.plateH;
+  const px = pw + g, py = ph + g;
+  const out = [];
+  const phaseY = S.origin === 'bl'
+    ? mod(bb.h - ph - S.offY, py)
+    : mod(S.offY, py);
+  const phaseX = mod(S.offX, px);
+  const startY = bb.y + phaseY - py;
+  const startX = bb.x + phaseX - px;
+  let row = 0;
+  for (let y = startY; y < bb.y + bb.h - EPS; y += py, row++) {
+    const shift = (S.mode === 'stagger' && (row % 2 === 1)) ? px / 2 : 0;
+    for (let x = startX + shift; x < bb.x + bb.w - EPS; x += px) {
+      const x0 = Math.max(x, bb.x), x1 = Math.min(x + pw, bb.x + bb.w);
+      const y0 = Math.max(y, bb.y), y1 = Math.min(y + ph, bb.y + bb.h);
+      if (x1 - x0 <= EPS || y1 - y0 <= EPS) continue;
+      const cell = { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
+      const area = areaOf(cell);
+      if (area <= 0.02) continue;                        // 与墙面无实际相交
+      // 整板 = 网格未被外框裁切，且整块都落在墙面轮廓内
+      const inBox = x >= bb.x - EPS && y >= bb.y - EPS &&
+                    x + pw <= bb.x + bb.w + EPS && y + ph <= bb.y + bb.h + EPS;
+      const full = inBox && area >= cell.w * cell.h - 0.02;
+      out.push({
+        x: x0, y: y0, w: cell.w, h: cell.h, ox: x, oy: y, area, full, row,
+        rot: S.mode === 'rotated', blocked: false
+      });
+    }
+    if (row > 4000) break;
+  }
+  return out;
+}
+
+/* 自动混排：0.5 cm 网格上从墙角贪心铺，每个锚点在「横放 / 竖放」里取覆盖最多的一档，
+   整板优先，卡边处自然出切板 —— 用于尽量减少切割 */
+function buildAuto(bb, areaOf) {
+  const g = Math.max(0, S.gap);
+  const step = 0.5;
+  const nx = Math.max(1, Math.ceil(bb.w / step - 1e-9));
+  const ny = Math.max(1, Math.ceil(bb.h / step - 1e-9));
+  if (nx * ny > 500000) return null;                     // 太大退回网格算法
+  const PW = S.plateW, PH = S.plateH;
+
+  const inside = new Uint8Array(nx * ny);
+  for (let j = 0; j < ny; j++) {
+    const cy = bb.y + Math.min(bb.h - 1e-6, (j + 0.5) * step);
+    for (let i = 0; i < nx; i++) {
+      const cx = bb.x + Math.min(bb.w - 1e-6, (i + 0.5) * step);
+      inside[j * nx + i] = pointInPoly({ x: cx, y: cy }, wall.pts) ? 1 : 0;
+    }
+  }
+  const used = new Uint8Array(nx * ny);
+  const seam = Math.max(0, Math.round(g / step));
+  const cands = [
+    { w: Math.max(1, Math.round((PW + g) / step)), h: Math.max(1, Math.round((PH + g) / step)), rot: false },
+    { w: Math.max(1, Math.round((PH + g) / step)), h: Math.max(1, Math.round((PW + g) / step)), rot: true }
+  ];
+  const free = (i, j) => i >= 0 && j >= 0 && i < nx && j < ny &&
+                         inside[j * nx + i] === 1 && used[j * nx + i] === 0;
+
+  // 锚点 (ax,ay) 处、不超过 maxW×maxH 的最大可用矩形（格数）
+  function bestAt(ax, ay, maxW, maxH) {
+    if (!free(ax, ay)) return null;
+    const maxHh = Math.min(maxH, ay + 1);
+    const wCol = new Int32Array(maxW);
+    let best = { w: 0, h: 0, area: 0 };
+    for (let hh = 1; hh <= maxHh; hh++) {
+      const yy = ay - hh + 1;
+      for (let i = 0; i < maxW; i++) {
+        const ii = ax + i;
+        wCol[i] = (ii < nx && inside[yy * nx + ii] === 1 && used[yy * nx + ii] === 0) ? wCol[i] + 1 : 0;
+      }
+      let cnt = 0;
+      for (let i = 0; i < maxW; i++) { if (wCol[i] >= hh) cnt++; else break; }
+      if (cnt > 0 && cnt * hh > best.area) best = { w: cnt, h: hh, area: cnt * hh };
+    }
+    return best.area ? best : null;
+  }
+
+  const out = [];
+  for (let j = ny - 1; j >= 0; j--) {
+    for (let i = 0; i < nx; i++) {
+      if (!free(i, j)) continue;
+      let pick = null;
+      for (const c of cands) {
+        const r = bestAt(i, j, c.w, c.h);
+        if (!r) continue;
+        const full = r.w >= c.w && r.h >= c.h;
+        const score = r.area + (full ? 1e6 : 0);
+        if (!pick || score > pick.score) pick = { w: r.w, h: r.h, c, full, score };
+      }
+      if (!pick) { used[j * nx + i] = 1; continue; }
+
+      // 标记占用（切板时额外留出板缝）
+      const mw = pick.w + (pick.w < pick.c.w ? seam : 0);
+      const mh = pick.h + (pick.h < pick.c.h ? seam : 0);
+      for (let r2 = 0; r2 < mh; r2++) {
+        const yy = j - r2;
+        if (yy < 0) break;
+        for (let k2 = 0; k2 < mw; k2++) {
+          const xx = i + k2;
+          if (xx < nx) used[yy * nx + xx] = 1;
+        }
+      }
+
+      const pwTrue = pick.c.rot ? PH : PW;
+      const phTrue = pick.c.rot ? PW : PH;
+      const px = bb.x + i * step;
+      const py = bb.y + (j - pick.h + 1) * step;
+      // 切块不得超过板本身（0.5 网格取整会略微超出，实物切不出来）
+      let w = pick.full ? pwTrue : Math.min(pick.w * step, pwTrue);
+      let h = pick.full ? phTrue : Math.min(pick.h * step, phTrue);
+      w = Math.min(w, bb.x + bb.w - px);
+      h = Math.min(h, bb.y + bb.h - py);
+      if (w <= 0.02 || h <= 0.02) continue;
+      const rect = { x: +px.toFixed(2), y: +py.toFixed(2), w: +w.toFixed(2), h: +h.toFixed(2) };
+      const area = areaOf(rect);
+      if (area <= 0.02) continue;
+      const full = pick.full && area >= rect.w * rect.h - 0.05;
+      out.push({
+        x: rect.x, y: rect.y, w: rect.w, h: rect.h, ox: rect.x, oy: rect.y,
+        area, full, row: ny - j, rot: pick.c.rot, blocked: false
+      });
+    }
+  }
+  return out;
+}
+
+/* 材料核算
+   规则：
+   1) 整板直接用，一张板只算一张（同一张板上切出几块都只算 1 张）
+   2) 切板优先在已有余料里下刀；余料用完才拆新板
+   3) 每条余料有固定编号 1、2、3…；切在哪一块料、什么位置(x,y，料左下角为 0,0)都记下来 */
+function assignMaterial() {
+  const g = Math.max(0, S.gap);
+  const PW = S.plateW, PH = S.plateH;
+  const rems = [];                       // 余料池：{ no, w, h, src:{kind,no,x,y} }
+  const allRems = [];                    // 全部产生过的余料（含已用完的），用于清单追溯
+  let plates = 0, remSeq = 0;
+  const cutPlates = new Set();           // 真被切开过的新板号
+
+  const addRem = (w, h, src) => {
+    w = +w.toFixed(2); h = +h.toFixed(2);
+    if (!(w > 0.7 && h > 0.7)) return null;
+    const r = { no: ++remSeq, w, h, src, usedBy: null };
+    rems.push(r); allRems.push(r);
+    return r;
+  };
+
+  // 在余料 R 的左下角切出 uw×uh，剩右侧与上方两条；hitRot 时把子余料坐标换回余料自身坐标
+  const splitRem = (R, rw, rh, uw, uh, hitRot) => {
+    const put = (w, h, x, y) => {
+      const src = hitRot
+        ? { kind: 'rem', no: R.no, x: +y.toFixed(2), y: +x.toFixed(2) }
+        : { kind: 'rem', no: R.no, x: +x.toFixed(2), y: +y.toFixed(2) };
+      return addRem(hitRot ? h : w, hitRot ? w : h, src);
+    };
+    R.childs = [put(rw - uw - g, uh, uw + g, 0),          // 右
+                put(rw, rh - uh - g, 0, uh + g)].filter(Boolean);  // 上
+  };
+  // 在第 pno 张新板上 (dx,dy) 处切出 uw×uh，剩上/下/左/右四条
+  const splitPlate = (pno, pw, ph, dx, dy, uw, uh) => {
+    const at = (x, y) => ({ kind: 'plate', no: pno, x: +x.toFixed(2), y: +y.toFixed(2) });
+    addRem(pw, dy - g, at(0, 0));                      // 下
+    addRem(pw, ph - dy - uh - g, at(0, dy + uh + g));   // 上
+    addRem(dx - g, uh, at(0, dy));                      // 左
+    addRem(pw - dx - uw - g, uh, at(dx + uw + g, dy));  // 右
+  };
+
+  for (const p of pieces) {
+    const pw = p.rot ? PH : PW;
+    const ph = p.rot ? PW : PH;
+    p.pw = pw; p.ph = ph;
+    const uw = p.w, uh = p.h;
+    p.cutRot = false;
+
+    // 整板
+    if (uw >= pw - 0.05 && uh >= ph - 0.05) {
+      p.src = 'plate'; p.matKind = 'plate'; p.matNo = ++plates;
+      p.cutX = 0; p.cutY = 0;
+      continue;
+    }
+
+    // 先在余料里找（fits 允许 0.02 cm 取整误差，尺寸刚好相等时也算放得下）
+    if (S.useRemnant !== false) {
+      const fits = (a, b) => a + 0.02 >= b;
+      let hit = -1, hitRot = false, bestA = Infinity;
+      for (let k = 0; k < rems.length; k++) {
+        const r = rems[k], a = r.w * r.h;
+        if (a >= bestA) continue;
+        if (fits(r.w, uw) && fits(r.h, uh)) { hit = k; hitRot = false; bestA = a; }
+        else if (fits(r.w, uh) && fits(r.h, uw)) { hit = k; hitRot = true; bestA = a; }
+      }
+      if (hit >= 0) {
+        const r = rems.splice(hit, 1)[0];
+        const rw = hitRot ? r.h : r.w, rh = hitRot ? r.w : r.h;
+        p.src = 'rem';
+        p.matKind = 'rem'; p.matNo = r.no;      // 余料编号固定，不再重排
+        p.cutX = 0; p.cutY = 0; p.cutRot = hitRot;
+        r.usedBy = p.no;
+        splitRem(r, rw, rh, uw, uh, hitRot);
+        continue;
+      }
+    }
+
+    // 拆新板
+    p.src = 'cut';
+    p.matKind = 'plate'; p.matNo = ++plates;
+    const dx = +clamp(p.x - p.ox, 0, pw).toFixed(2);
+    const dy = +clamp(p.y - p.oy, 0, ph).toFixed(2);
+    p.cutX = dx; p.cutY = dy;
+    cutPlates.add(p.matNo);
+    splitPlate(p.matNo, pw, ph, dx, dy, uw, uh);
+  }
+  material = { plates, left: rems, all: allRems, cutPlates: cutPlates.size, remTotal: remSeq };
+}
+
+function compute() {
+  const pts = getPoints();
+  const tris = triangulate(cleanPts(pts));
+  const bb = bboxOf(pts);
+  wall = { pts, bb, tris, area: polyArea(pts) };
+  const areaOf = tris.length
+    ? (r => rectPolyArea(r, tris))
+    : (r => rectPolyAreaSample(r, pts));
+
+  pieces = [];
+  if (bb.w > 0.01 && bb.h > 0.01 && S.plateW > 0.01 && S.plateH > 0.01) {
+    if (S.mode === 'auto') {
+      pieces = buildAuto(bb, areaOf) || buildGrid(bb, areaOf);
+    } else {
+      pieces = buildGrid(bb, areaOf);
+    }
+    pieces.sort((a, b) => (a.row - b.row) || (a.ox - b.ox));
+    pieces.forEach((p, i) => { p.no = i + 1; });
+    for (const p of pieces) {
+      for (const o of S.obstacles) {
+        if (rectHit(p, o)) { p.blocked = true; break; }
+      }
+    }
+  }
+
+  assignMaterial();
+
+  // 面积统计
+  const plateArea = S.plateW * S.plateH;
+  let obsArea = 0;
+  for (const o of S.obstacles) {
+    const rx = Math.max(o.x, bb.x), ry = Math.max(o.y, bb.y);
+    const rw = Math.min(o.x + o.w, bb.x + bb.w) - rx;
+    const rh = Math.min(o.y + o.h, bb.y + bb.h) - ry;
+    if (rw > 0 && rh > 0) obsArea += areaOf({ x: rx, y: ry, w: rw, h: rh });
+  }
+  let coverArea = 0;
+  for (const p of pieces) coverArea += p.area;
+
+  const wallArea = wall.area;
+  const netArea = Math.max(0, wallArea - obsArea);
+  const plates = material.plates;
+  const totalArea = plates * plateArea;
+  stats = {
+    full: pieces.filter(p => p.src === 'plate').length,
+    cut: pieces.filter(p => p.src === 'cut').length,
+    rem: pieces.filter(p => p.src === 'rem').length,
+    total: pieces.length,
+    plates,
+    cutPlates: material.cutPlates || 0,
+    remTotal: material.remTotal || 0,
+    remLeft: material.left.length,
+    hole: pieces.filter(p => p.blocked).length,
+    net: netArea / 10000,
+    area: totalArea / 10000,
+    wall: wallArea / 10000,
+    waste: netArea > 0 ? Math.max(0, (totalArea - netArea) / netArea * 100) : 0,
+    studs: Math.round(netArea / (S.density * S.density)),
+    obsArea,
+    cover: coverArea
+  };
+}
+
+/* =========================================================================
+   绘制
+   ========================================================================= */
+/* 颗粒凸点图案缓存：一个凸点做成 3 倍超采样小图，平铺填充 */
+const studCache = { key: '', tile: null };
+function studPattern(g, stepPx, d) {
+  const key = stepPx.toFixed(2) + '|' + d.toFixed(2);
+  if (studCache.key !== key) {
+    const res = 3;
+    const T = Math.max(6, Math.round(stepPx * res));
+    const c = document.createElement('canvas');
+    c.width = T; c.height = T;
+    const cg = c.getContext('2d');
+    cg.fillStyle = d >= 2 ? 'rgba(120,140,172,.42)' : 'rgba(120,140,172,.34)';
+    if (d >= 2) {
+      cg.beginPath();
+      cg.arc(T / 2, T / 2, Math.max(0.7, (d * res) / 2), 0, Math.PI * 2);
+      cg.fill();
+    } else {
+      const side = Math.max(2, d * res);
+      cg.fillRect(T / 2 - side / 2, T / 2 - side / 2, side, side);
+    }
+    studCache.key = key;
+    studCache.tile = c;
+  }
+  const pat = g.createPattern(studCache.tile, 'repeat');
+  if (!pat) return null;
+  if (pat.setTransform) {
+    const k = stepPx / studCache.tile.width;
+    pat.setTransform(new DOMMatrix([k, 0, 0, k, 0, 0]));
+  }
+  return pat;
+}
+
+/* 手绘轮廓时用的「空白画布」：只留参考网格 + 起算原点 + 临时轮廓 */
+function drawBlankScene(g, v, opt) {
+  opt = opt || {};
+  const q = opt.q || 1;
+  const s = v.scale;
+  const w = cv.width / dpr, h = cv.height / dpr;
+  const X = x => v.ox + x * s, Y = y => v.oy + y * s;
+  const wxa = -v.ox / s, wxb = (w - v.ox) / s;
+  const wya = -v.oy / s, wyb = (h - v.oy) / s;
+
+  // 参考网格
+  let step = 10;
+  while (step * s < 16) step *= 2;
+  g.save();
+  g.lineWidth = 1;
+  g.strokeStyle = 'rgba(148,163,192,.3)';
+  g.beginPath();
+  for (let x = Math.floor(wxa / step) * step; x <= wxb; x += step) {
+    const px = Math.round(X(x)) + .5;
+    g.moveTo(px, 0); g.lineTo(px, h);
+  }
+  for (let y = Math.floor(wya / step) * step; y <= wyb; y += step) {
+    const py = Math.round(Y(y)) + .5;
+    g.moveTo(0, py); g.lineTo(w, py);
+  }
+  g.stroke();
+  g.restore();
+
+  drawDraft(g, v, opt);
+
+  // 顶部提示
+  g.save();
+  g.textAlign = 'left'; g.textBaseline = 'top';
+  g.font = `600 ${12 * q}px 'Noto Sans SC',sans-serif`;
+  const tip = '手绘墙面：依次点拐角 · 回到起点或双击闭合 · Backspace 退一点 · Esc 取消';
+  const tw = g.measureText(tip).width;
+  g.fillStyle = 'rgba(255,255,255,.92)';
+  g.fillRect(12 * q, 12 * q, tw + 16 * q, 26 * q);
+  g.strokeStyle = 'rgba(47,111,235,.35)';
+  g.lineWidth = 1 * q;
+  g.strokeRect(12 * q, 12 * q, tw + 16 * q, 26 * q);
+  g.fillStyle = '#2f6feb';
+  g.fillText(tip, 20 * q, 18 * q);
+  g.font = `400 ${10.5 * q}px 'Noto Sans SC',sans-serif`;
+  g.fillStyle = 'rgba(120,134,158,.95)';
+  g.fillText(`网格 ${fmt(step)} cm`, 20 * q, 44 * q);
+  countText(g, v, opt);
+  g.restore();
+}
+
+/* 画布右上角的实时读数：点数 / 闭合后外墙尺寸估计 */
+function countText(g, v, opt) {
+  if (!draft || !draft.length) return;
+  const q = (opt && opt.q) || 1;
+  const bb = bboxOf(draft);
+  const t = `已点 ${draft.length} 点　外框 ${fmt(bb.w)} × ${fmt(bb.h)} cm`;
+  g.font = `600 ${11 * q}px 'Noto Sans SC',sans-serif`;
+  g.textAlign = 'right'; g.textBaseline = 'top';
+  const w = g.measureText(t).width;
+  const rx = cv.width / dpr - 14 * q;
+  g.fillStyle = 'rgba(255,255,255,.92)';
+  g.fillRect(rx - w - 10 * q, 12 * q, w + 20 * q, 26 * q);
+  g.strokeStyle = 'rgba(148,163,192,.45)';
+  g.lineWidth = 1 * q;
+  g.strokeRect(rx - w - 10 * q, 12 * q, w + 20 * q, 26 * q);
+  g.fillStyle = '#4a5568';
+  g.fillText(t, rx, 18 * q);
+}
+
+/* 手绘中的临时轮廓（含橡皮筋、坐标跟随、闭合提示） */
+function drawDraft(g, v, opt) {
+  if (!draft || !draft.length) return;
+  opt = opt || {};
+  const q = opt.q || 1;
+  const s = v.scale;
+  const X = x => v.ox + x * s, Y = y => v.oy + y * s;
+  const o = draftOrigin || draft[0];
+
+  // 起算原点 + 坐标轴
+  g.save();
+  g.strokeStyle = 'rgba(47,111,235,.5)';
+  g.lineWidth = 1 * q;
+  g.setLineDash([4 * q, 4 * q]);
+  g.beginPath(); g.moveTo(X(o.x) - 26 * q, Y(o.y)); g.lineTo(X(o.x) + 40 * q, Y(o.y)); g.stroke();
+  g.beginPath(); g.moveTo(X(o.x), Y(o.y) + 26 * q); g.lineTo(X(o.x), Y(o.y) - 40 * q); g.stroke();
+  g.setLineDash([]);
+  g.font = `600 ${9.5 * q}px 'Noto Sans SC',sans-serif`;
+  g.fillStyle = '#2f6feb';
+  g.textAlign = 'left'; g.textBaseline = 'middle';
+  g.fillText('x', X(o.x) + 43 * q, Y(o.y));
+  g.textAlign = 'center'; g.textBaseline = 'bottom';
+  g.fillText('y', X(o.x), Y(o.y) - 44 * q);
+  g.textAlign = 'left'; g.textBaseline = 'top';
+  g.fillText('0,0', X(o.x) + 6 * q, Y(o.y) + 6 * q);
+  g.restore();
+
+  const nearStart = draft.length >= 3 && mouseW &&
+    Math.hypot(X(mouseW.x) - X(draft[0].x), Y(mouseW.y) - Y(draft[0].y)) <= 12;
+
+  g.save();
+  g.strokeStyle = '#2f6feb';
+  g.lineWidth = 2 * q;
+  g.setLineDash([5 * q, 4 * q]);
+  g.beginPath();
+  g.moveTo(X(draft[0].x), Y(draft[0].y));
+  for (let i = 1; i < draft.length; i++) g.lineTo(X(draft[i].x), Y(draft[i].y));
+  if (mouseW) g.lineTo(X(mouseW.x), Y(mouseW.y));
+  g.stroke();
+  g.setLineDash([]);
+  draft.forEach((pp, i) => {
+    g.beginPath();
+    g.arc(X(pp.x), Y(pp.y), (i === 0 ? 5.5 : 4) * q, 0, TAU);
+    g.fillStyle = i === 0 ? (nearStart ? '#2f6feb' : '#ffffff') : '#2f6feb';
+    g.fill();
+    g.lineWidth = 1.8 * q;
+    g.strokeStyle = i === 0 ? '#1b4fc0' : '#2f6feb';
+    g.stroke();
+  });
+  if (nearStart) {
+    g.font = `600 ${10 * q}px 'Noto Sans SC',sans-serif`;
+    g.textAlign = 'left'; g.textBaseline = 'middle';
+    const tx = X(draft[0].x) + 9 * q, ty = Y(draft[0].y) - 10 * q;
+    const tw = g.measureText('回到起点闭合').width;
+    g.fillStyle = 'rgba(47,111,235,.94)';
+    g.fillRect(tx - 3 * q, ty - 7 * q, tw + 6 * q, 14 * q);
+    g.fillStyle = '#fff';
+    g.fillText('回到起点闭合', tx, ty);
+  }
+  if (mouseW) {
+    const qx = { x: snapVal(mouseW.x, false), y: snapVal(mouseW.y, false) };
+    const uv = draftCoord(qx);
+    const txt = `${fmt(uv[0])}, ${fmt(uv[1])}`;
+    g.font = `600 ${10.5 * q}px 'Noto Sans SC',sans-serif`;
+    g.textAlign = 'left'; g.textBaseline = 'middle';
+    const tw = g.measureText(txt).width;
+    const tx = X(mouseW.x) + 12 * q, ty = Y(mouseW.y) + 12 * q;
+    g.fillStyle = 'rgba(255,255,255,.95)';
+    g.fillRect(tx - 4 * q, ty - 8 * q, tw + 8 * q, 16 * q);
+    g.strokeStyle = 'rgba(47,111,235,.55)';
+    g.lineWidth = 1 * q;
+    g.strokeRect(tx - 4 * q, ty - 8 * q, tw + 8 * q, 16 * q);
+    g.fillStyle = '#2f6feb';
+    g.fillText(txt, tx, ty);
+  }
+  g.restore();
+}
+
+function drawScene(g, v, opt) {
+  opt = opt || {};
+  const ui = opt.ui !== false;
+  const q = opt.q || 1;          // 标注比例：导出高分辨率时同步放大
+  const s = v.scale;
+  const pts = (wall.pts && wall.pts.length >= 3) ? wall.pts : getPoints();
+  const bb = bboxOf(pts);
+  const X = x => v.ox + x * s;
+  const Y = y => v.oy + y * s;
+  const wallPath = pathOf(g, pts, v);
+
+  // 墙面「纸面」——按多边形轮廓绘制
+  g.save();
+  if (!opt.flat && !opt.fast) {
+    g.shadowColor = 'rgba(23,37,84,.13)';
+    g.shadowBlur = 18;
+    g.shadowOffsetY = 6;
+  }
+  g.fillStyle = '#ffffff';
+  g.fill(wallPath);
+  g.restore();
+
+  // 以下铺板内容全部裁剪在墙面轮廓内
+  g.save();
+  g.clip(wallPath);
+
+  // 底色
+  g.fillStyle = '#f6f8fc';
+  g.fill(wallPath);
+
+  // 底板填充
+  for (const p of pieces) {
+    g.fillStyle = p.full ? '#eef3fb' : '#fdf1dd';
+    g.fillRect(X(p.x), Y(p.y), p.w * s, p.h * s);
+  }
+
+  // 颗粒凸点（图案平铺：原来逐点画圆，一面墙近 7 万个圆，拖动时会卡死）
+  const pitch = Math.max(0.2, S.density);
+  const stepPx = pitch * s;
+  if (S.showStud && stepPx >= 2.2 && pieces.length) {
+    const cols = Math.floor(bb.w / pitch), rowsN = Math.floor(bb.h / pitch);
+    if (cols * rowsN <= 400000) {
+      const d = Math.max(1, Math.min(stepPx * 0.44, 5));
+      const pat = studPattern(g, stepPx, d);
+      if (pat) {
+        const ox = mod(X(bb.x) - stepPx / 2, stepPx);
+        const oy = mod(Y(bb.y) - stepPx / 2, stepPx);
+        g.save();
+        g.clip(wallPath);
+        g.translate(ox, oy);
+        g.fillStyle = pat;
+        g.fillRect(X(bb.x) - ox - stepPx, Y(bb.y) - oy - stepPx,
+                   bb.w * s + stepPx * 3, bb.h * s + stepPx * 3);
+        g.restore();
+      }
+    }
+  }
+
+  // 板缝与块面
+  const lw = clamp(s * 0.16, 0.9, 2.2) * q;
+  g.lineWidth = lw;
+  g.lineJoin = 'round';
+  for (const p of pieces) {
+    if (p.full) {
+      g.strokeStyle = 'rgba(126,146,178,.85)';
+      g.setLineDash([]);
+    } else {
+      g.strokeStyle = 'rgba(207,125,10,.85)';
+      g.setLineDash([Math.max(3, s * 2) * q, Math.max(2, s * 1.4) * q]);
+    }
+    g.strokeRect(X(p.x) + lw / 2, Y(p.y) + lw / 2, p.w * s - lw, p.h * s - lw);
+  }
+  g.setLineDash([]);
+
+  // 下料图里选中的那张板：在墙上圈出来（只在交互画面上，进导出图不带）
+  if (hlPlate != null && ui) {
+    const hp = pieces.filter(p => p.matKind === 'plate' && p.matNo === hlPlate);
+    if (hp.length) {
+      g.save();
+      g.strokeStyle = 'rgba(37,99,235,.95)';
+      g.lineWidth = Math.max(2.4, s * 0.5) * q;
+      g.setLineDash([]);
+      g.shadowColor = 'rgba(37,99,235,.45)';
+      g.shadowBlur = 10 * q;
+      for (const p of hp) {
+        g.strokeRect(X(p.x) - 1.6 * q, Y(p.y) - 1.6 * q, p.w * s + 3.2 * q, p.h * s + 3.2 * q);
+      }
+      g.restore();
+    }
+  }
+
+  // 切割板斜线填充
+  const cutPieces = pieces.filter(p => !p.full);
+  if (cutPieces.length) {
+    const tile = Math.round(10 * Math.max(1, q));
+    const pc = document.createElement('canvas');
+    pc.width = pc.height = tile;
+    const pg = pc.getContext('2d');
+    pg.strokeStyle = 'rgba(207,125,10,.3)';
+    pg.lineWidth = 1.6 * q;
+    const k = tile / 10;
+    pg.beginPath();
+    pg.moveTo(-3 * k, 7 * k); pg.lineTo(7 * k, -3 * k);
+    pg.moveTo(3 * k, 13 * k); pg.lineTo(13 * k, 3 * k);
+    pg.stroke();
+    const pat = g.createPattern(pc, 'repeat');
+    if (pat) {
+      g.fillStyle = pat;
+      for (const p of cutPieces) g.fillRect(X(p.x), Y(p.y), p.w * s, p.h * s);
+    }
+  }
+
+  // 板号 + 尺寸（切割板一律标尺寸）+ 竖放 / 来源角标
+  if (S.showLabel) {
+    g.textBaseline = 'middle';
+    const cap = clamp(s * 2.6, 12, 34) * Math.max(1, q * 0.78);
+    for (const p of pieces) {
+      const pw2 = p.w * s, ph2 = p.h * s;
+      if (pw2 < 13 * q || ph2 < 9 * q) continue;
+      const cx = X(p.x + p.w / 2), cy = Y(p.y + p.h / 2);
+      const fs = clamp(Math.min(pw2, ph2) * 0.36, 8 * q, cap);
+      // 窄高条（常见 8×51 的竖条）文字转 90° 排，尺寸才写得下
+      const narrow = pw2 < 46 * q && ph2 > 44 * q;
+      const dimTxt = `${fmt(p.w)}×${fmt(p.h)}`;
+      const dimFs = Math.max(7 * q, fs * 0.72);
+      const avail = (narrow ? ph2 : pw2) - 8 * q;
+      const canDim = !p.full && avail > dimTxt.length * dimFs * 0.58;
+
+      g.save();
+      g.translate(cx, cy);
+      if (narrow) g.rotate(-Math.PI / 2);
+      g.textAlign = 'center';
+      g.textBaseline = 'middle';
+      g.font = `600 ${fs}px 'Noto Sans SC',sans-serif`;
+      g.fillStyle = p.full ? 'rgba(107,125,150,.9)' : 'rgba(176,105,20,.95)';
+      // 竖排窄条里“板号”和“尺寸”是左右并排，间距要给足，别贴在一起
+      const numY = canDim ? (narrow ? -(dimFs * 0.62 + 1 * q) : -dimFs * 0.55) : 0;
+      const dimY = narrow ? fs * 0.72 : fs * 0.62;
+      g.fillText(String(p.no), 0, numY);
+      if (canDim) {
+        g.font = `400 ${dimFs}px 'Noto Sans SC',sans-serif`;
+        g.fillStyle = 'rgba(190,132,55,.9)';
+        g.fillText(dimTxt, 0, dimY);
+      }
+      g.restore();
+
+      g.textAlign = 'left';
+      g.textBaseline = 'top';
+      if (!narrow) {
+        // 竖放角标：提示这块板是旋转 90° 铺的
+        if (p.rot && pw2 > 22 * q && ph2 > 22 * q) {
+          const bf = clamp(fs * 0.66, 7 * q, 12 * q);
+          g.font = `600 ${bf}px 'Noto Sans SC',sans-serif`;
+          g.fillStyle = p.full ? 'rgba(96,116,146,.75)' : 'rgba(176,105,20,.85)';
+          g.fillText('竖', X(p.x) + 4 * q, Y(p.y) + 3 * q);
+        }
+        // 来源角标：这块是从哪张板 / 哪条余料的什么位置切下来的
+        if (!p.full && pw2 > 30 * q && ph2 > 20 * q) {
+          const bf = clamp(fs * 0.62, 6.5 * q, 11 * q);
+          g.font = `500 ${bf}px 'Noto Sans SC',sans-serif`;
+          g.textAlign = 'right';
+          g.fillStyle = 'rgba(196,138,52,.85)';
+          const srcTxt = p.matKind === 'rem' ? `余${p.matNo}` : `板${p.matNo}`;
+          const posTxt = `(${fmt(p.cutX)},${fmt(p.cutY)})`;
+          // 导出图空间大，连切割坐标一起标；屏幕上只标来源号
+          const showPos = q > 1.25 && pw2 > 62 * q;
+          g.fillText(showPos ? `${srcTxt} ${posTxt}` : srcTxt, X(p.x + p.w) - 4 * q, Y(p.y) + 3 * q);
+        }
+      }
+      g.textAlign = 'center';
+      g.textBaseline = 'middle';
+    }
+  }
+
+  g.restore();   // 结束「墙面内」裁剪
+
+  // 遮挡物
+  for (const o of S.obstacles) {
+    const x = X(o.x), y = Y(o.y), w = o.w * s, h = o.h * s;
+    const sel = ui && S.selId === o.id;
+    g.save();
+    g.clip(wallPath);
+    g.fillStyle = 'rgba(255,255,255,.93)';
+    g.fillRect(x, y, w, h);
+    g.fillStyle = 'rgba(138,148,166,.10)';
+    g.fillRect(x, y, w, h);
+    g.lineWidth = (sel ? 2 : 1.3) * q;
+    g.strokeStyle = sel ? '#2f6feb' : 'rgba(112,126,148,.9)';
+    g.setLineDash(sel ? [] : [Math.max(3, s * 1.6) * q, Math.max(2.5, s * 1.2) * q]);
+    g.strokeRect(x, y, w, h);
+    g.setLineDash([]);
+
+    // 对角交叉线（表示不可铺）
+    g.save();
+    g.beginPath();
+    g.rect(x, y, w, h);
+    g.clip();
+    g.strokeStyle = 'rgba(148,160,180,.5)';
+    g.lineWidth = 1 * q;
+    g.beginPath();
+    g.moveTo(x, y); g.lineTo(x + w, y + h);
+    g.moveTo(x + w, y); g.lineTo(x, y + h);
+    g.stroke();
+    g.restore();
+    g.restore();
+
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    if (w >= 58 * q && h >= 32 * q) {
+      // 框内标注
+      const fs = clamp(Math.min(w, h) * 0.26, 8 * q, 12 * q);
+      g.font = `600 ${fs}px 'Noto Sans SC',sans-serif`;
+      g.fillStyle = 'rgba(74,88,110,.95)';
+      g.fillText(o.name, x + w / 2, y + h / 2 - (h > 42 * q ? fs * 0.62 : 0));
+      if (h > 42 * q) {
+        g.font = `400 ${Math.max(7.5 * q, fs * 0.8)}px 'Noto Sans SC',sans-serif`;
+        g.fillStyle = 'rgba(146,158,178,.95)';
+        g.fillText(`${fmt(o.w)}×${fmt(o.h)}`, x + w / 2, y + h / 2 + fs * 0.85);
+      }
+    } else {
+      // 小尺寸物件（插座、开关等）：名称浮在框外
+      // 开了遮挡尺寸标注时挂到右侧，避让上方/左侧的尺寸线
+      const side = S.showObsDim;
+      const lx = side ? x + w + 6 * q : x + w / 2;
+      const ly = side ? y + h / 2 : y - 8 * q;
+      g.font = `600 ${10.5 * q}px 'Noto Sans SC',sans-serif`;
+      g.textAlign = side ? 'left' : 'center';
+      g.lineWidth = 3 * q;
+      g.strokeStyle = 'rgba(255,255,255,.92)';
+      g.strokeText(o.name, lx, ly);
+      g.fillStyle = 'rgba(64,78,102,.98)';
+      g.fillText(o.name, lx, ly);
+    }
+
+    if (sel) {
+      const hs = 5;
+      g.fillStyle = '#fff';
+      g.strokeStyle = '#2f6feb';
+      g.lineWidth = 1.6;
+      for (const [hx, hy] of [[x, y], [x + w, y], [x, y + h], [x + w, y + h]]) {
+        g.beginPath();
+        g.rect(hx - hs, hy - hs, hs * 2, hs * 2);
+        g.fill(); g.stroke();
+      }
+    }
+  }
+
+  // 墙面轮廓
+  g.save();
+  g.strokeStyle = 'rgba(84,100,126,.95)';
+  g.lineWidth = Math.max(1.4, s * 0.12) * q;
+  g.lineJoin = 'round';
+  g.setLineDash([]);
+  g.stroke(wallPath);
+  g.restore();
+
+  // 多边形顶点手柄
+  if (ui && S.shape === 'poly') {
+    pts.forEach((p, i) => {
+      const cx = X(p.x), cy = Y(p.y);
+      const on = S.selV === i;
+      g.beginPath();
+      g.arc(cx, cy, on ? 6.5 : 5, 0, TAU);
+      g.fillStyle = on ? '#2f6feb' : '#ffffff';
+      g.fill();
+      g.lineWidth = 1.8;
+      g.strokeStyle = on ? '#1b4fc0' : '#2f6feb';
+      g.stroke();
+      if (i === 0) {
+        g.beginPath();
+        g.arc(cx, cy, 1.6, 0, TAU);
+        g.fillStyle = on ? '#fff' : '#2f6feb';
+        g.fill();
+      }
+    });
+  }
+
+  // 自由绘制中的临时轮廓
+  if (ui && draft && draft.length) drawDraft(g, v, opt);
+
+  // 遮挡物尺寸标注
+  if (S.showObsDim) drawObsDims(g, v, q);
+
+  // 坐标原点
+  if (ui || (opt && opt.showOrigin)) drawOrigin(g, v, q);
+
+  // 尺寸标注
+  if (S.showDim) drawDims(g, v, q);
+
+  // 空状态
+  if (!pieces.length) {
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillStyle = '#a3acbc';
+    g.font = `500 ${13 * q}px 'Noto Sans SC',sans-serif`;
+    g.fillText('请输入有效的区域与底板尺寸', X(bb.x + bb.w / 2), Y(bb.y + bb.h / 2));
+  }
+}
+
+/* 坐标原点：左下角（Y 向上）或左上角（Y 向下） */
+function drawOrigin(g, v, q) {
+  q = q || 1;
+  const s = v.scale;
+  const bb = wallBB();
+  if (!(bb.w > 0 && bb.h > 0)) return;
+  const bl = S.origin === 'bl';
+  const cx = v.ox + bb.x * s;
+  const cy = v.oy + (bl ? (bb.y + bb.h) : bb.y) * s;
+  const L = Math.min(34 * q, Math.max(16, Math.min(bb.w, bb.h) * s * 0.42));
+  const dy = bl ? -1 : 1;
+  const ah = Math.max(3, 3.4 * q);
+  g.save();
+  g.strokeStyle = 'rgba(47,111,235,.85)';
+  g.fillStyle = 'rgba(47,111,235,.92)';
+  g.lineWidth = Math.max(1.1, 1.05 * q);
+  g.beginPath();
+  g.moveTo(cx, cy); g.lineTo(cx + L, cy);
+  g.moveTo(cx, cy); g.lineTo(cx, cy + dy * L);
+  g.stroke();
+  g.beginPath();
+  g.moveTo(cx + L + ah * 1.9, cy);
+  g.lineTo(cx + L - ah * 0.4, cy - ah);
+  g.lineTo(cx + L - ah * 0.4, cy + ah);
+  g.closePath();
+  g.moveTo(cx, cy + dy * (L + ah * 1.9));
+  g.lineTo(cx - ah, cy + dy * (L - ah * 0.4));
+  g.lineTo(cx + ah, cy + dy * (L - ah * 0.4));
+  g.closePath();
+  g.fill();
+
+  g.font = `600 ${9.5 * q}px 'Noto Sans SC',sans-serif`;
+  g.textAlign = 'left';
+  g.textBaseline = 'middle';
+  g.lineWidth = 3 * q;
+  g.strokeStyle = 'rgba(255,255,255,.95)';
+  g.strokeText('x', cx + L + ah * 3, cy);
+  g.fillText('x', cx + L + ah * 3, cy);
+  g.textAlign = 'center';
+  g.strokeText('y', cx, cy + dy * (L + ah * 3.4));
+  g.fillText('y', cx, cy + dy * (L + ah * 3.4));
+
+  g.font = `700 ${10 * q}px 'Noto Sans SC',sans-serif`;
+  g.textAlign = 'left';
+  g.textBaseline = bl ? 'top' : 'bottom';
+  const ox = cx + 5 * q, oy = cy + dy * 8 * q;
+  g.lineWidth = 3.2 * q;
+  g.strokeText('0,0', ox, oy);
+  g.fillText('0,0', ox, oy);
+  g.restore();
+}
+
+/* 遮挡物尺寸：最近两侧边距离，或「离地高度 + 最近侧边」 */
+function drawObsDims(g, v, q) {
+  if (!Array.isArray(S.obstacles) || !S.obstacles.length) return;
+  q = q || 1;
+  const s = v.scale;
+  const bb = wallBB();
+  if (!(bb.w > 0 && bb.h > 0)) return;
+  const X = x => v.ox + x * s;
+  const Y = y => v.oy + y * s;
+  const fs = 10 * q;
+  const tick = Math.max(2.6, 3.2 * q);
+  const floorMode = S.obsDimMode === 'floor';
+  const COLOR = '#6b46c1';
+
+  g.save();
+  g.font = `700 ${fs}px 'Noto Sans SC',sans-serif`;
+  g.textBaseline = 'middle';
+  g.strokeStyle = 'rgba(107,70,193,.8)';
+  g.lineWidth = Math.max(1, 1.05 * q);
+  g.setLineDash([3.4 * q, 2.6 * q]);
+
+  const put = (x, y, txt, align) => {
+    g.save();
+    g.setLineDash([]);
+    g.font = `700 ${fs}px 'Noto Sans SC',sans-serif`;
+    g.textAlign = align || 'center';
+    const tw = g.measureText(txt).width;
+    const padX = 2.6 * q, hh = fs * 0.76;
+    let bx = x - tw / 2;
+    if (align === 'right') bx = x - tw;
+    if (align === 'left') bx = x;
+    g.fillStyle = 'rgba(255,255,255,.93)';
+    g.fillRect(bx - padX, y - hh, tw + padX * 2, hh * 2);
+    g.fillStyle = COLOR;
+    g.fillText(txt, x, y);
+    g.restore();
+  };
+
+  for (const o of S.obstacles) {
+    if (!(o.w > 0 && o.h > 0)) continue;
+    const L = o.x - bb.x;
+    const R = (bb.x + bb.w) - (o.x + o.w);
+    const T = o.y - bb.y;
+    const B = (bb.y + bb.h) - (o.y + o.h);
+    if (L < -0.05 || R < -0.05 || T < -0.05 || B < -0.05) continue;   // 完全在墙外就不标
+
+    // 水平：离哪边更近就标哪边
+    const toLeft = L <= R;
+    const hx0 = toLeft ? bb.x : o.x + o.w;
+    const hx1 = toLeft ? o.x : bb.x + bb.w;
+    const hy = o.y + o.h / 2;
+    if (Math.abs(X(hx1) - X(hx0)) > 15 * q) {
+      g.beginPath();
+      g.moveTo(X(hx0), Y(hy)); g.lineTo(X(hx1), Y(hy));
+      g.moveTo(X(hx0), Y(hy) - tick); g.lineTo(X(hx0), Y(hy) + tick);
+      g.moveTo(X(hx1), Y(hy) - tick); g.lineTo(X(hx1), Y(hy) + tick);
+      g.stroke();
+      put((X(hx0) + X(hx1)) / 2, Y(hy) + (toLeft ? 9 : -9) * q, fmt(toLeft ? L : R));
+    }
+
+    // 垂直：最近侧，或固定标离地
+    const toBottom = floorMode ? true : (B <= T);
+    const vy0 = toBottom ? o.y + o.h : o.y;
+    const vy1 = toBottom ? bb.y + bb.h : bb.y;
+    const cx = o.x + o.w / 2;
+    if (Math.abs(Y(vy1) - Y(vy0)) > 15 * q) {
+      g.beginPath();
+      g.moveTo(X(cx), Y(vy0)); g.lineTo(X(cx), Y(vy1));
+      g.moveTo(X(cx) - tick, Y(vy0)); g.lineTo(X(cx) + tick, Y(vy0));
+      g.moveTo(X(cx) - tick, Y(vy1)); g.lineTo(X(cx) + tick, Y(vy1));
+      g.stroke();
+      put(X(cx) - 6 * q, (Y(vy0) + Y(vy1)) / 2, fmt(toBottom ? B : T), 'right');
+    }
+  }
+  g.restore();
+}
+
+/* 墙的每条边都标长度：矩形 4 条，多边形逐边，尺寸线画在墙外侧 */
+function drawDims(g, v, q) {
+  q = q || 1;
+  const pts = (wall.pts && wall.pts.length >= 3) ? wall.pts : getPoints();
+  if (!pts || pts.length < 3) return;
+  const s = v.scale;
+  const off = 20 * q, txt = 11 * q;
+  g.save();
+  g.strokeStyle = 'rgba(150,163,184,.9)';
+  g.fillStyle = '#6b7a91';
+  g.lineWidth = 1 * q;
+  g.font = `500 ${txt}px 'Noto Sans SC',sans-serif`;
+
+  for (let i = 0; i < pts.length; i++) {
+    const A = pts[i], B = pts[(i + 1) % pts.length];
+    const dx = B.x - A.x, dy = B.y - A.y;
+    const len = Math.hypot(dx, dy);
+    if (len < 0.5) continue;
+    // 世界坐标法线，取指向墙外的一侧
+    let nx = -dy / len, ny = dx / len;
+    const mxW = (A.x + B.x) / 2, myW = (A.y + B.y) / 2;
+    const probe = { x: mxW + nx * (off * 1.6 / s), y: myW + ny * (off * 1.6 / s) };
+    if (pointInPoly(probe, pts)) { nx = -nx; ny = -ny; }
+
+    const ax = v.ox + A.x * s, ay = v.oy + A.y * s;
+    const bx = v.ox + B.x * s, by = v.oy + B.y * s;
+    const px = nx * off, py = ny * off;
+    const ax2 = ax + px, ay2 = ay + py, bx2 = bx + px, by2 = by + py;
+
+    g.beginPath();
+    // 引出线
+    g.moveTo(ax, ay); g.lineTo(ax2 + nx * 4 * q, ay2 + ny * 4 * q);
+    g.moveTo(bx, by); g.lineTo(bx2 + nx * 4 * q, by2 + ny * 4 * q);
+    // 尺寸线
+    g.moveTo(ax2, ay2); g.lineTo(bx2, by2);
+    // 两端短横
+    g.moveTo(ax2 - ny * 4 * q, ay2 + nx * 4 * q); g.lineTo(ax2 + ny * 4 * q, ay2 - nx * 4 * q);
+    g.moveTo(bx2 - ny * 4 * q, by2 + nx * 4 * q); g.lineTo(bx2 + ny * 4 * q, by2 - nx * 4 * q);
+    g.stroke();
+
+    // 文字沿边方向排，永远正向可读
+    let ang = Math.atan2(by2 - ay2, bx2 - ax2);
+    if (ang > Math.PI / 2 + 1e-6 || ang < -Math.PI / 2 - 1e-6) ang += Math.PI;
+    const lx = (ax2 + bx2) / 2 + nx * txt * 0.95;
+    const ly = (ay2 + by2) / 2 + ny * txt * 0.95;
+    g.save();
+    g.translate(lx, ly);
+    g.rotate(ang);
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    // 白底托一下，压住线也好读
+    const label = `${fmt(len)} cm`;
+    const tw = g.measureText(label).width;
+    g.fillStyle = 'rgba(255,255,255,.92)';
+    g.fillRect(-tw / 2 - 2 * q, -txt * 0.62, tw + 4 * q, txt * 1.24);
+    g.fillStyle = '#6b7a91';
+    g.fillText(label, 0, 0);
+    g.restore();
+  }
+  g.restore();
+}
+
+/* =========================================================================
+   视图控制
+   ========================================================================= */
+function fitView() {
+  const r = cv.getBoundingClientRect();
+  const bb = bboxOf(getPoints());
+  const padL = 52, padR = 52, padT = 46, padB = 54;
+  const aw = Math.max(40, r.width - padL - padR);
+  const ah = Math.max(40, r.height - padT - padB);
+  const s = Math.min(aw / Math.max(bb.w, 1), ah / Math.max(bb.h, 1));
+  view.scale = clamp(s, 0.02, 60);
+  view.fitScale = view.scale;
+  view.ox = padL + (aw - bb.w * view.scale) / 2 - bb.x * view.scale;
+  view.oy = padT + (ah - bb.h * view.scale) / 2 - bb.y * view.scale;
+  view.zoomed = false;
+}
+
+function zoomAt(px, py, factor) {
+  const ns = clamp(view.scale * factor, 0.05, 80);
+  const k = ns / view.scale;
+  view.ox = px - (px - view.ox) * k;
+  view.oy = py - (py - view.oy) * k;
+  view.scale = ns;
+  view.zoomed = true;
+  draw();
+  updateZoomLabel();
+}
+
+function updateZoomLabel() {
+  const pct = Math.round(view.scale / (view.fitScale || view.scale) * 100);
+  $('z-pct').textContent = pct + '%';
+}
+
+function resizeCanvas() {
+  const r = $('wrap').getBoundingClientRect();
+  const w = Math.max(1, Math.round(r.width));
+  const h = Math.max(1, Math.round(r.height));
+  cv.width = Math.round(w * dpr);
+  cv.height = Math.round(h * dpr);
+  cv.style.width = w + 'px';
+  cv.style.height = h + 'px';
+  if (!view.zoomed) fitView();
+}
+
+function draw(fast) {
+  const w = cv.width / dpr, h = cv.height / dpr;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.fillStyle = '#eef1f5';
+  ctx.fillRect(0, 0, w, h);
+
+  // 背景细点，增强纸面感
+  if (!fast) {
+    ctx.save();
+    ctx.fillStyle = 'rgba(160,172,196,.18)';
+    for (let y = 12; y < h; y += 24) {
+      for (let x = 12; x < w; x += 24) {
+        ctx.fillRect(x, y, 1, 1);
+      }
+    }
+    ctx.restore();
+  }
+
+  // 手绘轮廓时画布清空，只留参考网格与临时轮廓
+  if (draft) {
+    drawBlankScene(ctx, view, { ui: true, fast: !!fast });
+    updateZoomLabel();
+    return;
+  }
+
+  drawScene(ctx, view, { ui: true, fast: !!fast });
+  updateZoomLabel();
+}
+
+/* =========================================================================
+   界面同步
+   ========================================================================= */
+function updateStats() {
+  $('s-full').textContent = stats.full;
+  $('s-cut').textContent = stats.cut;
+  $('s-rem').textContent = stats.rem || 0;
+  $('s-total').textContent = stats.total;
+  $('s-plates').textContent = stats.plates || 0;
+  $('s-remleft').textContent = stats.remLeft || 0;
+  $('s-hole').textContent = stats.hole;
+  $('s-net').innerHTML = f2(stats.net) + '<small>m²</small>';
+  $('s-area').innerHTML = f2(stats.area) + '<small>m²</small>';
+  $('s-waste').innerHTML = stats.waste.toFixed(1) + '<small>%</small>';
+  $('s-studs').textContent = stats.studs.toLocaleString('zh-CN');
+  $('st-info').innerHTML =
+    `整板 <b>${stats.full}</b> 块 · 切板 <b>${stats.cut}</b> 块 · 余料 <b>${stats.rem || 0}</b> 块 · 新板 <b>${stats.plates || 0}</b> 张`;
+  if (draft) $('st-info').innerHTML = '手绘模式 · 点拐角，闭合后自动排版';
+  updateWallSum();
+}
+
+function updateWallSum() {
+  const el = $('wallSum');
+  if (!el) return;
+  const bb = wall.bb || bboxOf(getPoints());
+  const n = (wall.pts && wall.pts.length) || 4;
+  el.innerHTML = `墙 <b>${fmt(bb.w)} × ${fmt(bb.h)} cm</b>（${S.shape === 'poly' ? n + ' 个顶点' : '矩形'}）` +
+                 ` · 实际面积 <b>${f2(wall.area / 10000)} m²</b>`;
+
+  // 每条边的实际长度（多边形逐边列出，矩形就是 宽/高/宽/高）
+  const es = $('edgeSum');
+  if (!es) return;
+  const pts = (wall.pts && wall.pts.length >= 3) ? wall.pts : getPoints();
+  if (!pts || pts.length < 3) { es.textContent = '各边长 —'; return; }
+  let peri = 0;
+  const lens = [];
+  for (let i = 0; i < pts.length; i++) {
+    const a = pts[i], b = pts[(i + 1) % pts.length];
+    const d = Math.hypot(b.x - a.x, b.y - a.y);
+    lens.push(d); peri += d;
+  }
+  const txt = lens.map((d, i) => `${i + 1})${fmt(d)}`).join('　');
+  es.innerHTML = `各边长（cm）<b>${txt}</b><br>周长 <b>${fmt(peri)} cm</b>`;
+}
+
+function updatePlateHint() {
+  const cols = Math.round(S.plateW / Math.max(0.1, S.density));
+  const rows = Math.round(S.plateH / Math.max(0.1, S.density));
+  const rot = S.mode === 'rotated';
+  const occ = rot ? `${fmt(S.plateH)}×${fmt(S.plateW)}` : `${fmt(S.plateW)}×${fmt(S.plateH)}`;
+  let dirTxt = '横向';
+  if (rot) dirTxt = '纵向';
+  else if (S.mode === 'stagger') dirTxt = '横向 · 错缝';
+  else if (S.mode === 'auto') dirTxt = '横放 / 竖放自动混排';
+  $('plateHint').innerHTML =
+    `单块 <b>${fmt(S.plateW)}×${fmt(S.plateH)} cm</b>（约 ${cols}×${rows} 颗粒）<br>${dirTxt}${S.mode === 'auto' ? '' : '占位 <b>' + occ + ' cm</b>'}`;
+}
+
+function renderObsList() {
+  const list = $('obsList');
+  if (!S.obstacles.length) {
+    list.innerHTML = '<div class="empty">暂无遮挡物，点击上方按钮添加</div>';
+    return;
+  }
+  list.innerHTML = '';
+  S.obstacles.forEach(o => {
+    const el = document.createElement('div');
+    el.className = 'obs' + (S.selId === o.id ? ' on' : '');
+    el.innerHTML = `<span class="dot"></span><span class="nm"></span><span class="sz">${fmt(o.w)}×${fmt(o.h)}</span>`;
+    el.querySelector('.nm').textContent = o.name;
+    el.addEventListener('click', () => {
+      S.selId = o.id;
+      renderAll();
+      focusObsCenter(o);
+    });
+    list.appendChild(el);
+  });
+}
+
+function focusObsCenter() { /* 仅选中，不移动视图 */ }
+
+function renderEditor() {
+  const el = $('obsEditor');
+  const ob = S.obstacles.find(o => o.id === S.selId);
+  if (!ob) {
+    el.classList.remove('on');
+    el.innerHTML = '';
+    editorId = null;
+    return;
+  }
+  if (editorId === ob.id) { syncEditor(); return; }
+  editorId = ob.id;
+  el.classList.add('on');
+  el.innerHTML = `
+    <div class="fields">
+      <div class="f full"><label>名称</label><input id="e-name" type="text"></div>
+      <div class="f"><label>左边距 X</label><div class="unit"><input id="e-x" type="number" step="0.5"><em>cm</em></div></div>
+      <div class="f"><label id="e-ylab">离地 Y</label><div class="unit"><input id="e-y" type="number" step="0.5"><em>cm</em></div></div>
+      <div class="f"><label>宽</label><div class="unit"><input id="e-w" type="number" step="0.5" min="0.5"><em>cm</em></div></div>
+      <div class="f"><label>高</label><div class="unit"><input id="e-h" type="number" step="0.5" min="0.5"><em>cm</em></div></div>
+    </div>
+    <div class="hintline" id="e-dist"></div>
+    <div class="act">
+      <button class="btn danger sm" id="e-del">删除</button>
+      <span class="muted">图中可直接拖动位置<br>四角拖动可缩放</span>
+    </div>`;
+
+  const bind = (id, key, isSize) => {
+    const inp = $(id);
+    inp.addEventListener('input', () => {
+      const v = parseFloat(inp.value);
+      if (!isFinite(v)) return;
+      const ob2 = S.obstacles.find(o => o.id === S.selId);
+      if (!ob2) return;
+      if (isSize) ob2[key] = Math.max(0.5, v);
+      else if (key === 'x') ob2.x = fromUx(v);
+      else if (key === 'y') ob2.y = fromUy(v, ob2.h);
+      else ob2[key] = v;
+      clampObs(ob2);
+      compute(); draw(); updateStats(); save();
+    });
+  };
+  bind('e-x', 'x'); bind('e-y', 'y'); bind('e-w', 'w', true); bind('e-h', 'h', true);
+
+  $('e-name').addEventListener('input', () => {
+    const ob2 = S.obstacles.find(o => o.id === S.selId);
+    if (!ob2) return;
+    ob2.name = $('e-name').value;
+    compute(); draw(); save();
+  });
+  $('e-del').addEventListener('click', () => {
+    S.obstacles = S.obstacles.filter(o => o.id !== S.selId);
+    S.selId = null;
+    editorId = null;
+    renderAll(); save();
+  });
+  syncEditor();
+}
+
+function syncEditor() {
+  const ob = S.obstacles.find(o => o.id === S.selId);
+  if (!ob) return;
+  const set = (id, val) => {
+    const el = $(id);
+    if (el && document.activeElement !== el) el.value = val;
+  };
+  set('e-name', ob.name);
+  set('e-x', +ux(ob.x).toFixed(1));
+  set('e-y', +uy(ob.y, ob.h).toFixed(1));
+  set('e-ylab', S.origin === 'bl' ? '离地 Y' : '距顶 Y');
+  set('e-w', +ob.w.toFixed(1));
+  set('e-h', +ob.h.toFixed(1));
+  const dbb = wallBB();
+  const dL = ob.x - dbb.x, dR = (dbb.x + dbb.w) - (ob.x + ob.w);
+  const dT = ob.y - dbb.y, dB = (dbb.y + dbb.h) - (ob.y + ob.h);
+  const dl = $('e-dist');
+  if (dl) dl.textContent = `左 ${fmt(dL)} ｜ 右 ${fmt(dR)} ｜ 上 ${fmt(dT)} ｜ ${S.origin === 'bl' ? '离地' : '距下'} ${fmt(dB)} cm`;
+}
+
+function renderAll() {
+  compute();
+  draw();
+  updateStats();
+  renderObsList();
+  renderEditor();
+  renderVertices();
+  updatePlateHint();
+  const dw = $('drawer');
+  if (dw && dw.classList.contains('on')) renderTable();
+  const cm = $('cutModal');
+  if (cm && cm.classList.contains('on')) renderCutPlan();
+}
+
+/* =========================================================================
+   遮挡物操作
+   ========================================================================= */
+function clampObs(o) {
+  const bb = bboxOf(getPoints());
+  o.w = Math.min(Math.max(0.5, o.w), Math.max(0.5, bb.w));
+  o.h = Math.min(Math.max(0.5, o.h), Math.max(0.5, bb.h));
+  o.x = clamp(o.x, bb.x, Math.max(bb.x, bb.x + bb.w - o.w));
+  o.y = clamp(o.y, bb.y, Math.max(bb.y, bb.y + bb.h - o.h));
+}
+
+let obsSeq = 100;
+function addObstacle(type) {
+  const p = PRESETS[type] || PRESETS.custom;
+  let n = 1;
+  const base = p.name;
+  while (S.obstacles.some(o => o.name === base + n)) n++;
+  const bb = bboxOf(getPoints());
+  const w = Math.min(p.w, bb.w);
+  const h = Math.min(p.h, bb.h);
+  const off = (S.obstacles.length % 5) * 3;
+  const o = {
+    id: 'ob' + (++obsSeq) + '_' + Date.now().toString(36),
+    name: base + n,
+    type,
+    w, h,
+    x: clamp(bb.x + bb.w / 2 - w / 2 + off, bb.x, Math.max(bb.x, bb.x + bb.w - w)),
+    y: clamp(bb.y + bb.h * 0.72 - h / 2 + off, bb.y, Math.max(bb.y, bb.y + bb.h - h))
+  };
+  clampObs(o);
+  S.obstacles.push(o);
+  S.selId = o.id;
+  editorId = null;
+  renderAll(); save();
+  toast(`已添加 ${o.name}`);
+}
+
+/* =========================================================================
+   墙面形状（矩形 / 多边形）
+   ========================================================================= */
+function setShape(kind) {
+  if (draft) cancelDraw();
+  if (kind === S.shape) return;
+  if (kind === 'poly') {
+    S.points = rectPoints();
+    S.shape = 'poly';
+    S.selV = null;
+  } else {
+    S.shape = 'rect';
+    S.points = null;
+    S.selV = null;
+  }
+  S.selId = null; editorId = null;
+  syncInputs();
+  fitView(); view.zoomed = false;
+  renderAll(); save();
+}
+
+function applyPolyPreset(kind) {
+  const bb = bboxOf(getPoints());
+  const x = bb.x, y = bb.y, w = bb.w, h = bb.h;
+  let pts;
+  if (kind === 'L') {
+    pts = [
+      { x, y }, { x: x + w, y }, { x: x + w, y: y + h * 0.58 },
+      { x: x + w * 0.58, y: y + h * 0.58 }, { x: x + w * 0.58, y: y + h }, { x, y: y + h }
+    ];
+  } else if (kind === 'slant') {
+    pts = [
+      { x, y }, { x: x + w * 0.68, y }, { x: x + w, y: y + h * 0.3 },
+      { x: x + w, y: y + h }, { x, y: y + h }
+    ];
+  } else if (kind === 'trap') {
+    pts = [
+      { x, y }, { x: x + w * 0.8, y }, { x: x + w, y: y + h }, { x, y: y + h }
+    ];
+  } else {
+    pts = [
+      { x, y }, { x: x + w, y }, { x: x + w, y: y + h * 0.5 },
+      { x: x + w * 0.72, y: y + h * 0.5 }, { x: x + w * 0.72, y: y + h }, { x, y: y + h }
+    ];
+  }
+  S.shape = 'poly';
+  S.points = pts.map(p => ({ x: +p.x.toFixed(2), y: +p.y.toFixed(2) }));
+  S.selV = null;
+  syncInputs();
+  renderAll(); save();
+}
+
+function renderVertices() {
+  const box = $('vtxList');
+  const panel = $('polyPanel');
+  if (!box || !panel) return;
+  panel.style.display = S.shape === 'poly' ? '' : 'none';
+  if (S.shape !== 'poly') { box.innerHTML = ''; return; }
+  if (draft) {
+    box.innerHTML = '<div class="hintline">绘制中：闭合轮廓后在这里显示新顶点</div>';
+    const ed = $('vtxEdit');
+    if (ed) ed.style.display = 'none';
+    return;
+  }
+  const pts = getPoints();
+  box.innerHTML = '';
+  pts.forEach((p, i) => {
+    const el = document.createElement('div');
+    el.className = 'obs' + (S.selV === i ? ' on' : '');
+    el.innerHTML = `<span class="dot"></span><span class="nm"></span><span class="sz">${fmt(ux(p.x))}, ${fmt(uy(p.y, 0))}</span>`;
+    el.querySelector('.nm').textContent = 'P' + (i + 1);
+    el.addEventListener('click', () => {
+      S.selV = i; S.selId = null;
+      renderAll();
+    });
+    box.appendChild(el);
+  });
+  const tip = document.createElement('div');
+  tip.className = 'hintline';
+  tip.textContent = `共 ${pts.length} 个顶点 · 面积 ${f2(polyArea(pts) / 10000)} m²`;
+  box.appendChild(tip);
+
+  // 选中顶点的精确坐标输入
+  const edit = $('vtxEdit'), vx = $('v-x'), vy = $('v-y');
+  if (edit && vx && vy) {
+    const on = S.selV != null && S.selV >= 0 && S.selV < pts.length && draft == null;
+    edit.style.display = on ? '' : 'none';
+    if (on) {
+      if (document.activeElement !== vx) vx.value = +ux(pts[S.selV].x).toFixed(2);
+      if (document.activeElement !== vy) vy.value = +uy(pts[S.selV].y, 0).toFixed(2);
+    }
+  }
+}
+
+/* 拖动中只刷新顶点行的坐标，避免整表重建 */
+function syncVertexRow() {
+  const box = $('vtxList');
+  if (!box) return;
+  const rows = box.querySelectorAll('.obs');
+  const pts = getPoints();
+  if (rows.length !== pts.length) { renderVertices(); return; }
+  pts.forEach((p, i) => {
+    const sz = rows[i].querySelector('.sz');
+    if (sz) sz.textContent = `${fmt(ux(p.x))}, ${fmt(uy(p.y, 0))}`;
+    rows[i].classList.toggle('on', S.selV === i);
+  });
+}
+
+function hitVertex(p) {
+  if (S.shape !== 'poly') return -1;
+  const s = view.scale;
+  const pts = getPoints();
+  for (let i = pts.length - 1; i >= 0; i--) {
+    const cx = view.ox + pts[i].x * s, cy = view.oy + pts[i].y * s;
+    if (Math.hypot(p.x - cx, p.y - cy) <= 8) return i;
+  }
+  return -1;
+}
+
+function distToSeg(p, a, b) {
+  const dx = b.x - a.x, dy = b.y - a.y;
+  const len2 = dx * dx + dy * dy;
+  let t = len2 ? ((p.x - a.x) * dx + (p.y - a.y) * dy) / len2 : 0;
+  t = Math.max(0, Math.min(1, t));
+  return Math.hypot(p.x - (a.x + dx * t), p.y - (a.y + dy * t));
+}
+
+function addVertexAt(p) {
+  const w = toWorld(p);
+  const pts = getPoints();
+  let best = -1, bestD = Infinity;
+  for (let i = 0; i < pts.length; i++) {
+    const a = pts[i], b = pts[(i + 1) % pts.length];
+    const d = distToSeg(w, a, b);
+    if (d < bestD) { bestD = d; best = i; }
+  }
+  const tol = 8 / view.scale;
+  if (best < 0 || bestD > tol) return;
+  const ins = { x: +snapVal(w.x, false).toFixed(2), y: +snapVal(w.y, false).toFixed(2) };
+  S.points = pts;
+  S.points.splice(best + 1, 0, ins);
+  S.selV = best + 1;
+  renderAll(); save();
+  toast('已插入顶点 P' + (best + 2));
+}
+
+function deleteVertex(i) {
+  const pts = getPoints();
+  if (pts.length <= 3) { toast('至少保留 3 个顶点'); return; }
+  S.points = pts;
+  S.points.splice(i, 1);
+  S.selV = null;
+  renderAll(); save();
+}
+
+/* =========================================================================
+   交互
+   ========================================================================= */
+let drag = null;
+let draft = null;        // 自由绘制中的临时拐角
+let draftOrigin = null;  // 手绘起算原点（第一个点）
+let mouseW = null;       // 绘制时鼠标的世界坐标（橡皮筋）
+
+/* 手绘期间的读数：相对第一个点的坐标，Y 向上（左下原点） */
+function draftCoord(p) {
+  const o = draftOrigin || (draft && draft.length ? draft[0] : p);
+  const dx = p.x - o.x;
+  const dy = S.origin === 'bl' ? o.y - p.y : p.y - o.y;
+  return [dx, dy];
+}
+
+function setDrawUI(on) {
+  const b = $('btnDraw'), h = $('drawHint');
+  if (b) b.textContent = on ? '✕ 取消绘制' : '✏ 自己画轮廓';
+  if (b) b.classList.toggle('primary', !on);
+  if (h) h.textContent = on
+    ? '绘制中：左键点拐角 · 回到起点或双击闭合 · Backspace 退一点 · Esc 取消'
+    : '点「自己画轮廓」后，在图上依次点拐角，回到起点或双击闭合';
+  cv.style.cursor = on ? 'crosshair' : 'default';
+}
+
+function startDraw() {
+  if (S.shape !== 'poly') {
+    S.points = rectPoints();
+    S.shape = 'poly';
+  }
+  if (!Array.isArray(S.points) || S.points.length < 3) S.points = rectPoints();
+  draft = [];
+  draftOrigin = null;
+  mouseW = null;
+  S.selV = null; S.selId = null; editorId = null;
+  setDrawUI(true);
+  syncInputs(); renderAll(); save();
+  toast('画布已清空，开始画墙：点第一个角作为 0,0');
+}
+
+function cancelDraw() {
+  draft = null; draftOrigin = null; mouseW = null;
+  setDrawUI(false);
+  renderAll();
+}
+
+function addDraftPoint(w) {
+  const q = { x: +snapVal(w.x, false).toFixed(2), y: +snapVal(w.y, false).toFixed(2) };
+  const last = draft[draft.length - 1];
+  if (last && Math.abs(last.x - q.x) < 0.4 && Math.abs(last.y - q.y) < 0.4) return;
+  draft.push(q);
+  if (!draftOrigin) draftOrigin = { x: q.x, y: q.y };
+  compute(); draw();
+}
+
+function finishDraw() {
+  if (!draft || draft.length < 3) { toast('至少要点 3 个拐角'); return; }
+  let pts = draft.map(p => ({ x: +p.x.toFixed(2), y: +p.y.toFixed(2) }));
+  draft = null; draftOrigin = null; mouseW = null;
+  const bb = bboxOf(pts);
+  // 归一化：让轮廓左下/左上角贴住 0,0，遮挡物同步平移
+  if (bb.x || bb.y) {
+    pts = pts.map(p => ({ x: +(p.x - bb.x).toFixed(2), y: +(p.y - bb.y).toFixed(2) }));
+    S.obstacles.forEach(o => { o.x = +(o.x - bb.x).toFixed(2); o.y = +(o.y - bb.y).toFixed(2); });
+  }
+  S.shape = 'poly';
+  S.points = pts;
+  S.wallW = +bb.w.toFixed(2);
+  S.wallH = +bb.h.toFixed(2);
+  S.selV = null; S.selId = null; editorId = null;
+  S.obstacles.forEach(clampObs);
+  setDrawUI(false);
+  syncInputs(); renderAll(); save();
+  toast(`轮廓已生成：${pts.length} 个顶点`);
+}
+
+/* 顶点坐标精确输入 */
+function setVertexCoord(axis, val) {
+  if (S.shape !== 'poly' || S.selV == null) return;
+  const pts = getPoints();
+  if (!pts[S.selV]) return;
+  if (axis === 'x') pts[S.selV].x = fromUx(val);
+  else pts[S.selV].y = fromUy(val, 0);
+  S.points = pts;
+  const bb = bboxOf(pts);
+  S.wallW = +bb.w.toFixed(2);
+  S.wallH = +bb.h.toFixed(2);
+  S.obstacles.forEach(clampObs);
+  compute(); draw(); updateStats(); renderVertices(); save();
+}
+
+function ptr(e) {
+  const r = cv.getBoundingClientRect();
+  return { x: e.clientX - r.left, y: e.clientY - r.top };
+}
+function toWorld(p) {
+  return { x: (p.x - view.ox) / view.scale, y: (p.y - view.oy) / view.scale };
+}
+function hitObstacle(p) {
+  const w = toWorld(p);
+  for (let i = S.obstacles.length - 1; i >= 0; i--) {
+    const o = S.obstacles[i];
+    if (w.x >= o.x && w.x <= o.x + o.w && w.y >= o.y && w.y <= o.y + o.h) return o;
+  }
+  return null;
+}
+// 命中某块板（世界坐标），用于双击打开它所在的整板下料图
+function hitPiece(p) {
+  const w = toWorld(p);
+  for (let i = pieces.length - 1; i >= 0; i--) {
+    const q = pieces[i];
+    if (w.x >= q.x && w.x <= q.x + q.w && w.y >= q.y && w.y <= q.y + q.h) return q;
+  }
+  return null;
+}
+// 点到多边形某条边的距离（屏幕像素），双击加点前先看是不是在边线附近
+function nearEdge(p, tolPx) {
+  if (S.shape !== 'poly') return false;
+  const pts = getPoints();
+  const tol = (tolPx || 9) / view.scale;
+  for (let i = 0; i < pts.length; i++) {
+    const a = pts[i], b = pts[(i + 1) % pts.length];
+    const dx = b.x - a.x, dy = b.y - a.y;
+    const L2 = dx * dx + dy * dy || 1;
+    const t = clamp(((p.x - a.x) * dx + (p.y - a.y) * dy) / L2, 0, 1);
+    if (Math.hypot(p.x - (a.x + t * dx), p.y - (a.y + t * dy)) <= tol) return true;
+  }
+  return false;
+}
+function hitHandle(o, p) {
+  const s = view.scale;
+  const x0 = view.ox + o.x * s, y0 = view.oy + o.y * s;
+  const x1 = x0 + o.w * s, y1 = y0 + o.h * s;
+  const corners = { nw: [x0, y0], ne: [x1, y0], sw: [x0, y1], se: [x1, y1] };
+  for (const k in corners) {
+    if (Math.abs(p.x - corners[k][0]) <= 8 && Math.abs(p.y - corners[k][1]) <= 8) return k;
+  }
+  return null;
+}
+function snapVal(v, fine) {
+  const step = fine ? 0.1 : (parseFloat(S.snap) || 0);
+  return step > 0 ? Math.round(v / step) * step : v;
+}
+
+cv.addEventListener('pointerdown', e => {
+  if (draft) {
+    if (e.button === 0) {
+      const w = toWorld(ptr(e));
+      if (draft.length >= 3) {
+        const f = draft[0];
+        if (Math.hypot((w.x - f.x) * view.scale, (w.y - f.y) * view.scale) <= 12) { finishDraw(); return; }
+      }
+      addDraftPoint(w);
+      return;
+    }
+    if (e.button === 1) {                       // 中键平移
+      drag = { mode: 'pan', start: ptr(e), ox: view.ox, oy: view.oy, moved: false };
+      return;
+    }
+    return;
+  }
+  if (e.button !== 0 && e.button !== 1) return;
+  drag = null;                                    // 防止上一次交互残留把画布“粘住”
+  if (hlPlate != null) { hlPlate = null; }        // 点了画布就收起下料图的高亮
+  try { cv.setPointerCapture(e.pointerId); } catch (err) { /* 部分内置浏览器不支持，忽略 */ }
+  if (e.cancelable) e.preventDefault();
+  const p = ptr(e);
+
+  // 多边形顶点优先
+  const vi = e.button === 0 ? hitVertex(p) : -1;
+  if (vi >= 0) {
+    S.selV = vi; S.selId = null; editorId = null;
+    drag = { mode: 'vertex', vi, start: toWorld(p), pts: getPoints() };
+    renderAll();
+    return;
+  }
+
+  const ob = hitObstacle(p);
+  if (ob && e.button === 0) {
+    const corner = hitHandle(ob, p);
+    S.selId = ob.id;
+    S.selV = null;
+    drag = {
+      mode: corner ? 'resize' : 'move',
+      corner,
+      id: ob.id,
+      start: toWorld(p),
+      orig: { x: ob.x, y: ob.y, w: ob.w, h: ob.h }
+    };
+    renderAll();
+  } else {
+    if (S.selId) { S.selId = null; renderAll(); }
+    drag = { mode: 'pan', start: p, ox: view.ox, oy: view.oy, moved: false };
+    cv.style.cursor = 'grabbing';
+  }
+});
+
+cv.addEventListener('dblclick', e => {
+  if (draft) { finishDraw(); return; }
+  const p = ptr(e);
+  // 多边形墙：双击边线＝加点（优先，否则板子铺满后就没法加点了）
+  if (nearEdge(toWorld(p))) { addVertexAt(p); return; }
+  // 双击某块板 → 打开它所在整板的下料图
+  const pc = hitPiece(p);
+  if (pc && pc.matKind === 'plate') { openCutPlan(pc.matNo); return; }
+});
+
+cv.addEventListener('pointermove', e => {
+  const p = ptr(e);
+  if (draft) {
+    mouseW = toWorld(p);
+    draw();
+    return;
+  }
+  if (!drag) {
+    if (hitVertex(p) >= 0) { cv.style.cursor = 'pointer'; return; }
+    const ob = hitObstacle(p);
+    if (ob && hitHandle(ob, p)) cv.style.cursor = 'nwse-resize';
+    else if (ob) cv.style.cursor = 'move';
+    else cv.style.cursor = 'default';
+    return;
+  }
+  if (drag.mode === 'pan') {
+    view.ox = drag.ox + (p.x - drag.start.x);
+    view.oy = drag.oy + (p.y - drag.start.y);
+    view.zoomed = true;
+    draw();
+    return;
+  }
+  if (drag.mode === 'vertex') {
+    const w = toWorld(p);
+    const fine = e.shiftKey;
+    const pts = drag.pts.map(q => ({ x: q.x, y: q.y }));
+    pts[drag.vi] = {
+      x: snapVal(drag.pts[drag.vi].x + (w.x - drag.start.x), fine),
+      y: snapVal(drag.pts[drag.vi].y + (w.y - drag.start.y), fine)
+    };
+    S.points = pts;
+    const bb = bboxOf(pts);
+    S.wallW = +bb.w.toFixed(2);
+    S.wallH = +bb.h.toFixed(2);
+    const iw = $('i-wallW'), ih = $('i-wallH');
+    if (document.activeElement !== iw) iw.value = S.wallW;
+    if (document.activeElement !== ih) ih.value = S.wallH;
+    compute(); draw(true); updateStats(); syncVertexRow(); updateZoomLabel();
+    return;
+  }
+  const ob = S.obstacles.find(o => o.id === drag.id);
+  if (!ob) return;
+  const w = toWorld(p);
+  const fine = e.shiftKey;
+  const dx = w.x - drag.start.x;
+  const dy = w.y - drag.start.y;
+  const o = drag.orig;
+
+  if (drag.mode === 'move') {
+    ob.x = snapVal(o.x + dx, fine);
+    ob.y = snapVal(o.y + dy, fine);
+  } else {
+    let x0 = o.x, y0 = o.y, x1 = o.x + o.w, y1 = o.y + o.h;
+    const c = drag.corner;
+    if (c === 'nw' || c === 'sw') x0 = snapVal(o.x + dx, fine);
+    if (c === 'ne' || c === 'se') x1 = snapVal(o.x + o.w + dx, fine);
+    if (c === 'nw' || c === 'ne') y0 = snapVal(o.y + dy, fine);
+    if (c === 'sw' || c === 'se') y1 = snapVal(o.y + o.h + dy, fine);
+    if (x1 - x0 < 0.5) { if (c === 'nw' || c === 'sw') x0 = x1 - 0.5; else x1 = x0 + 0.5; }
+    if (y1 - y0 < 0.5) { if (c === 'nw' || c === 'ne') y0 = y1 - 0.5; else y1 = y0 + 0.5; }
+    ob.x = Math.max(0, x0); ob.y = Math.max(0, y0);
+    ob.w = Math.max(0.5, x1 - ob.x); ob.h = Math.max(0.5, y1 - ob.y);
+  }
+  clampObs(ob);
+  compute(); draw(true); updateStats(); syncEditor();
+});
+
+function endDrag() {
+  if (!drag) return;
+  const wasPan = drag.mode === 'pan';
+  drag = null;
+  cv.style.cursor = 'default';
+  if (!wasPan) { renderAll(); save(); }
+  else updateZoomLabel();
+}
+cv.addEventListener('pointerup', endDrag);
+cv.addEventListener('pointercancel', endDrag);
+window.addEventListener('blur', () => { if (drag) endDrag(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden && drag) endDrag(); });
+
+cv.addEventListener('wheel', e => {
+  e.preventDefault();
+  const p = ptr(e);
+  const f = e.deltaY < 0 ? 1.12 : 1 / 1.12;
+  zoomAt(p.x, p.y, f);
+}, { passive: false });
+
+window.addEventListener('keydown', e => {
+  const tag = (document.activeElement && document.activeElement.tagName) || '';
+  if (/^(INPUT|TEXTAREA|SELECT)$/.test(tag)) return;
+  if (draft) {
+    if (e.key === 'Escape') { e.preventDefault(); cancelDraw(); return; }
+    if (e.key === 'Enter') { e.preventDefault(); finishDraw(); return; }
+    if (e.key === 'Backspace' || e.key === 'Delete') {
+      e.preventDefault();
+      if (draft.length) { draft.pop(); compute(); draw(); }
+      return;
+    }
+    return;
+  }
+  const step = e.shiftKey ? 10 : (parseFloat(S.snap) || 1);
+  const map = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] };
+
+  // 多边形顶点优先
+  if (S.shape === 'poly' && S.selV != null && S.selV >= 0) {
+    if (e.key === 'Delete' || e.key === 'Backspace') {
+      e.preventDefault(); deleteVertex(S.selV); return;
+    }
+    if (e.key === 'Escape') { S.selV = null; renderAll(); return; }
+    if (map[e.key]) {
+      e.preventDefault();
+      const pts = getPoints();
+      pts[S.selV].x += map[e.key][0];
+      pts[S.selV].y += map[e.key][1];
+      S.points = pts;
+      const bb = bboxOf(pts);
+      S.wallW = +bb.w.toFixed(2); S.wallH = +bb.h.toFixed(2);
+      renderAll(); save();
+      return;
+    }
+  }
+
+  const ob = S.obstacles.find(o => o.id === S.selId);
+  if (!ob) {
+    if (e.key === 'Escape' && S.selV != null) { S.selV = null; renderAll(); }
+    return;
+  }
+  if (map[e.key]) {
+    e.preventDefault();
+    ob.x += map[e.key][0]; ob.y += map[e.key][1];
+    clampObs(ob);
+    renderAll(); save();
+  } else if (e.key === 'Delete' || e.key === 'Backspace') {
+    e.preventDefault();
+    S.obstacles = S.obstacles.filter(o => o.id !== S.selId);
+    S.selId = null; editorId = null;
+    renderAll(); save();
+  } else if (e.key === 'Escape') {
+    S.selId = null;
+    renderAll();
+  }
+});
+
+/* =========================================================================
+   输入绑定
+   ========================================================================= */
+function bindNumber(id, key, opts) {
+  opts = opts || {};
+  const el = $(id);
+  el.value = S[key];
+  el.addEventListener('input', () => {
+    let v = parseFloat(el.value);
+    if (!isFinite(v)) return;
+    if (opts.min != null) v = Math.max(opts.min, v);
+    const prev = S[key];
+    // 多边形墙：改外框尺寸时整体等比缩放顶点
+    if ((key === 'wallW' || key === 'wallH') && S.shape === 'poly' && prev > 0.01 && v > 0.01) {
+      const bb = bboxOf(getPoints());
+      const base = key === 'wallW' ? bb.w : bb.h;
+      if (base > 0.01) {
+        const k = v / base;
+        S.points = getPoints().map(p => ({
+          x: key === 'wallW' ? bb.x + (p.x - bb.x) * k : p.x,
+          y: key === 'wallH' ? bb.y + (p.y - bb.y) * k : p.y
+        }));
+      }
+    }
+    S[key] = v;
+    if (key === 'wallW' || key === 'wallH' || key === 'plateW' || key === 'plateH') {
+      S.obstacles.forEach(clampObs);
+      if (!view.zoomed) fitView();
+    }
+    renderAll(); save();
+  });
+  return el;
+}
+
+function bindChecks() {
+  $('c-stud').checked = S.showStud;
+  $('c-label').checked = S.showLabel;
+  $('c-dim').checked = S.showDim;
+  $('c-obsdim').checked = S.showObsDim;
+  $('c-remnant').checked = S.useRemnant !== false;
+  $('i-obsdim').value = S.obsDimMode;
+  $('obsDimWrap').style.display = S.showObsDim ? '' : 'none';
+  $('i-snap').value = String(S.snap);
+
+  $('c-stud').addEventListener('change', e => { S.showStud = e.target.checked; draw(); save(); });
+  $('c-label').addEventListener('change', e => { S.showLabel = e.target.checked; draw(); save(); });
+  $('c-dim').addEventListener('change', e => { S.showDim = e.target.checked; draw(); save(); });
+  $('c-obsdim').addEventListener('change', e => {
+    S.showObsDim = e.target.checked;
+    $('obsDimWrap').style.display = S.showObsDim ? '' : 'none';
+    draw(); save();
+  });
+  $('i-obsdim').addEventListener('change', e => { S.obsDimMode = e.target.value; draw(); save(); });
+  $('i-snap').addEventListener('change', e => { S.snap = parseFloat(e.target.value) || 0; save(); });
+  $('c-remnant').addEventListener('change', e => {
+    S.useRemnant = e.target.checked;
+    compute(); draw(); updateStats(); renderTable(); save();
+  });
+}
+
+function modeHintText() {
+  if (S.mode === 'auto') return '自动混排：逐块选横放或竖放，整板优先、余料优先，尽量减少切割';
+  if (S.mode === 'rotated') return '纵向：所有底板旋转 90°（25.6 沿墙宽），边缘出切板';
+  if (S.mode === 'stagger') return '错缝：横向铺，相邻行错开半块长度';
+  return '横向：所有底板 51.2 长边水平，边缘出切板';
+}
+
+function syncInputs() {
+  $('i-name').value = S.name;
+  $('i-wallW').value = S.wallW;
+  $('i-wallH').value = S.wallH;
+  $('i-plateW').value = S.plateW;
+  $('i-plateH').value = S.plateH;
+  $('i-gap').value = S.gap;
+  $('i-density').value = S.density;
+  $('i-offX').value = S.offX;
+  $('i-offY').value = S.offY;
+  const lo = $('lblOffY');
+  if (lo) lo.textContent = S.origin === 'bl' ? '偏移 Y（自下）' : '偏移 Y（自上）';
+  $('c-stud').checked = S.showStud;
+  $('c-label').checked = S.showLabel;
+  $('c-dim').checked = S.showDim;
+  $('c-obsdim').checked = S.showObsDim;
+  $('c-remnant').checked = S.useRemnant !== false;
+  $('i-obsdim').value = S.obsDimMode;
+  $('obsDimWrap').style.display = S.showObsDim ? '' : 'none';
+  const mh = $('modeHint');
+  if (mh) mh.textContent = modeHintText();
+  $('i-snap').value = String(S.snap);
+  document.querySelectorAll('#modeSeg button').forEach(b => {
+    b.classList.toggle('on', b.dataset.mode === S.mode);
+  });
+  document.querySelectorAll('#shapeSeg button').forEach(b => {
+    b.classList.toggle('on', b.dataset.shape === S.shape);
+  });
+  document.querySelectorAll('#originSeg button').forEach(b => {
+    b.classList.toggle('on', b.dataset.origin === S.origin);
+  });
+  const oh = $('originHint');
+  if (oh) oh.textContent = S.origin === 'bl'
+    ? '零点在墙左下角，X 向右、Y 向上（离地高度）'
+    : '零点在墙左上角，X 向右、Y 向下';
+  const pp = $('polyPanel');
+  if (pp) pp.style.display = S.shape === 'poly' ? '' : 'none';
+}
+
+function bindUI() {
+  $('i-name').addEventListener('input', e => { S.name = e.target.value; save(); });
+
+  bindNumber('i-wallW', 'wallW', { min: 1 });
+  bindNumber('i-wallH', 'wallH', { min: 1 });
+  bindNumber('i-plateW', 'plateW', { min: 1 });
+  bindNumber('i-plateH', 'plateH', { min: 1 });
+  bindNumber('i-gap', 'gap', { min: 0 });
+  bindNumber('i-density', 'density', { min: 0.4 });
+  bindNumber('i-offX', 'offX', {});
+  bindNumber('i-offY', 'offY', {});
+
+  document.querySelectorAll('#wallPresets button').forEach(b => {
+    b.addEventListener('click', () => {
+      S.wallW = +b.dataset.w;
+      S.wallH = +b.dataset.h;
+      if (S.shape === 'poly') S.points = rectPoints();
+      S.obstacles.forEach(clampObs);
+      syncInputs();
+      fitView(); view.zoomed = false;
+      renderAll();
+      save();
+    });
+  });
+
+  document.querySelectorAll('#shapeSeg button').forEach(b => {
+    b.addEventListener('click', () => setShape(b.dataset.shape));
+  });
+
+  document.querySelectorAll('#originSeg button').forEach(b => {
+    b.addEventListener('click', () => {
+      S.origin = b.dataset.origin;
+      syncInputs(); renderAll(); save();
+    });
+  });
+
+  document.querySelectorAll('#polyPresets button').forEach(b => {
+    b.addEventListener('click', () => {
+      if (draft) cancelDraw();
+      applyPolyPreset(b.dataset.poly);
+    });
+  });
+
+  // 自由绘制轮廓
+  const bd = $('btnDraw');
+  if (bd) bd.addEventListener('click', () => { draft ? cancelDraw() : startDraw(); });
+  const br = $('btnRectPoly');
+  if (br) br.addEventListener('click', () => {
+    if (draft) cancelDraw();
+    setShape('rect');
+  });
+  // 顶点坐标精确输入
+  const vx = $('v-x'), vy = $('v-y');
+  if (vx) vx.addEventListener('input', e => {
+    const v = parseFloat(e.target.value);
+    if (!isNaN(v)) setVertexCoord('x', v);
+  });
+  if (vy) vy.addEventListener('input', e => {
+    const v = parseFloat(e.target.value);
+    if (!isNaN(v)) setVertexCoord('y', v);
+  });
+
+  document.querySelectorAll('#modeSeg button').forEach(b => {
+    b.addEventListener('click', () => {
+      S.mode = b.dataset.mode;
+      document.querySelectorAll('#modeSeg button').forEach(x => x.classList.toggle('on', x === b));
+      renderAll(); save();
+    });
+  });
+
+  $('addObs').addEventListener('click', e => {
+    const btn = e.target.closest('button[data-preset]');
+    if (btn) addObstacle(btn.dataset.preset);
+  });
+
+  $('btnClearObs').addEventListener('click', () => {
+    if (!S.obstacles.length) { toast('当前没有遮挡物'); return; }
+    S.obstacles = [];
+    S.selId = null; editorId = null;
+    renderAll(); save();
+    toast('已清空所有遮挡物');
+  });
+
+  // 缩放
+  $('z-in').addEventListener('click', () => {
+    const r = cv.getBoundingClientRect();
+    zoomAt(r.width / 2, r.height / 2, 1.25);
+  });
+  $('z-out').addEventListener('click', () => {
+    const r = cv.getBoundingClientRect();
+    zoomAt(r.width / 2, r.height / 2, 1 / 1.25);
+  });
+  $('z-fit').addEventListener('click', () => {
+    fitView(); view.zoomed = false; draw();
+  });
+  $('z-pct').addEventListener('click', () => {
+    const r = cv.getBoundingClientRect();
+    const k = view.fitScale / view.scale;
+    zoomAt(r.width / 2, r.height / 2, k);
+  });
+
+  // 明细抽屉
+  $('btnDrawer').addEventListener('click', () => {
+    renderTable();
+    $('drawer').classList.add('on');
+  });
+  $('btnCloseDrawer').addEventListener('click', () => $('drawer').classList.remove('on'));
+  $('drawer').addEventListener('click', e => {
+    if (e.target === $('drawer')) $('drawer').classList.remove('on');
+  });
+  $('btnCopyTable').addEventListener('click', copyTable);
+
+  // 下料图（每张板怎么切）
+  $('btnCutPlan').addEventListener('click', () => openCutPlan(null));
+  $('btnCloseCut').addEventListener('click', closeCutPlan);
+  $('cutModal').addEventListener('click', e => { if (e.target === $('cutModal')) closeCutPlan(); });
+  $('btnCutFilter').addEventListener('click', () => {
+    cutOnlyCut = !cutOnlyCut;
+    cutSel = null;
+    renderCutPlan();
+  });
+  $('btnCutLocate').addEventListener('click', locatePlate);
+  $('btnCutPng').addEventListener('click', () => exportPlanPng(true));
+  $('btnCutPngAll').addEventListener('click', () => exportPlanPng(false));
+  $('cutList').addEventListener('click', e => {
+    const it = e.target.closest('.it');
+    if (!it) return;
+    cutSel = +it.dataset.no;
+    renderCutPlan();
+  });
+
+  // 清空画布：只清画布内容（遮挡物 + 自定轮廓 + 起点偏移），保留墙尺寸与底板规格
+  $('btnClear').addEventListener('click', () => {
+    if (draft) { draft = null; draftOrigin = null; mouseW = null; setDrawUI(false); }
+    S.obstacles = [];
+    S.shape = 'rect';
+    S.points = null;
+    S.selV = null; S.selId = null; editorId = null;
+    S.offX = 0; S.offY = 0;
+    syncInputs();
+    fitView(); view.zoomed = false;
+    renderAll(); save();
+    toast('画布已清空：遮挡物与自定轮廓已移除，墙尺寸和底板规格保留');
+  });
+
+  $('btnReset').addEventListener('click', () => {
+    S = DEFAULT_STATE();
+    S.selId = null; S.selV = null; editorId = null;
+    syncInputs();
+    fitView(); view.zoomed = false;
+    renderAll(); save();
+    toast('已恢复默认：底板 51.2×25.6 cm');
+  });
+
+  $('btnPng').addEventListener('click', exportPng);
+  $('btnPdf').addEventListener('click', exportPdf);
+
+  // 方案库
+  $('btnSavePreset').addEventListener('click', savePreset);
+  $('btnExportJson').addEventListener('click', exportJson);
+  $('btnImportJson').addEventListener('click', () => $('fileImport').click());
+  $('fileImport').addEventListener('change', e => {
+    const f = e.target.files && e.target.files[0];
+    if (!f) return;
+    const rd = new FileReader();
+    rd.onload = () => {
+      try {
+        const o = JSON.parse(String(rd.result));
+        const st = (o && o.state) ? o.state : o;
+        if (!st || typeof st.wallW !== 'number') throw new Error('bad');
+        if (applyState(st)) {
+          const nm = o.name || st.name || '导入方案';
+          const ne = $('i-preset');
+          if (ne) ne.value = nm;
+          toast(`已导入「${nm}」`);
+        }
+      } catch (err) {
+        toast('导入失败：这不是本工具导出的 JSON');
+      }
+      e.target.value = '';
+    };
+    rd.readAsText(f);
+  });
+  renderPresets();
+
+  bindChecks();
+
+  // 画布尺寸
+  const ro = new ResizeObserver(() => {
+    resizeCanvas();
+    draw();
+  });
+  ro.observe($('wrap'));
+  window.addEventListener('resize', () => { resizeCanvas(); draw(); });
+}
+
+/* =========================================================================
+   方案库：本机保存 / 载入 / 导出导入 JSON
+   ========================================================================= */
+const PRESET_KEY = 'jimu-presets-v2';
+
+function getPresets() {
+  try {
+    const a = JSON.parse(localStorage.getItem(PRESET_KEY) || '[]');
+    return Array.isArray(a) ? a : [];
+  } catch (e) { return []; }
+}
+function putPresets(arr) {
+  try {
+    localStorage.setItem(PRESET_KEY, JSON.stringify(arr));
+    return true;
+  } catch (e) { toast('本地存储写入失败（可能空间已满）'); return false; }
+}
+
+function applyState(obj) {
+  if (!obj || typeof obj !== 'object') { toast('方案数据无效'); return false; }
+  S = Object.assign(DEFAULT_STATE(), obj);
+  if (!Array.isArray(S.obstacles)) S.obstacles = [];
+  if (S.shape === 'poly' && (!Array.isArray(S.points) || S.points.length < 3)) {
+    S.shape = 'rect'; S.points = null;
+  }
+  if (S.shape !== 'poly') S.points = null;
+  if (S.origin !== 'bl' && S.origin !== 'tl') S.origin = 'bl';
+  if (S.mode !== 'auto' && S.mode !== 'normal' && S.mode !== 'rotated' && S.mode !== 'stagger') S.mode = 'auto';
+  S.selV = null; S.selId = null; editorId = null;
+  draft = null; draftOrigin = null; mouseW = null;
+  setDrawUI(false);
+  S.obstacles.forEach(clampObs);
+  syncInputs();
+  fitView(); view.zoomed = false;
+  renderAll(); save();
+  return true;
+}
+
+function savePreset() {
+  const nameEl = $('i-preset');
+  const nm = ((nameEl && nameEl.value) || S.name || '未命名方案').trim();
+  if (!nm) { toast('请填写方案名称'); return; }
+  const bb = bboxOf(getPoints());
+  const arr = getPresets().filter(p => p.name !== nm);
+  arr.push({
+    id: 'p' + Date.now(),
+    name: nm,
+    t: new Date().toLocaleString('zh-CN', { hour12: false }),
+    wallW: +bb.w.toFixed(2),
+    wallH: +bb.h.toFixed(2),
+    area: f2(wall.area / 10000),
+    mode: S.mode,
+    state: JSON.parse(JSON.stringify(S))
+  });
+  if (putPresets(arr)) {
+    renderPresets();
+    toast(`已保存「${nm}」：墙 ${fmt(bb.w)} × ${fmt(bb.h)} cm`);
+  }
+}
+
+function loadPreset(id) {
+  const p = getPresets().find(x => x.id === id);
+  if (!p) return;
+  if (applyState(p.state)) {
+    const ne = $('i-preset');
+    if (ne) ne.value = p.name;
+    toast(`已载入「${p.name}」：墙 ${fmt(p.wallW)} × ${fmt(p.wallH)} cm`);
+  }
+}
+
+function renderPresets() {
+  const box = $('presetList');
+  if (!box) return;
+  const arr = getPresets();
+  box.innerHTML = '';
+  if (!arr.length) {
+    box.innerHTML = '<div class="empty">还没有保存的方案</div>';
+    return;
+  }
+  arr.slice().reverse().forEach(p => {
+    const el = document.createElement('div');
+    el.className = 'obs';
+    el.innerHTML = `<span class="dot"></span><span class="nm"></span><span class="sz"></span>`;
+    el.querySelector('.nm').textContent = p.name;
+    el.querySelector('.sz').textContent = `${fmt(p.wallW)}×${fmt(p.wallH)}`;
+    el.title = `墙 ${fmt(p.wallW)} × ${fmt(p.wallH)} cm · ${p.area} m² · ${p.t}\n单击载入，右键删除`;
+    el.addEventListener('click', () => loadPreset(p.id));
+    el.addEventListener('contextmenu', e => {
+      e.preventDefault();
+      if (!confirm(`删除方案「${p.name}」？`)) return;
+      putPresets(getPresets().filter(x => x.id !== p.id));
+      renderPresets();
+      toast('已删除');
+    });
+    box.appendChild(el);
+  });
+  const tip = document.createElement('div');
+  tip.className = 'hintline';
+  tip.textContent = `共 ${arr.length} 个方案 · 单击载入 · 右键删除`;
+  box.appendChild(tip);
+}
+
+function exportJson() {
+  const bb = bboxOf(getPoints());
+  const payload = {
+    app: 'jimu-paiban', ver: 2, savedAt: new Date().toISOString(),
+    name: S.name,
+    wall: {
+      w: +bb.w.toFixed(2), h: +bb.h.toFixed(2), shape: S.shape,
+      points: S.points, area: +(wall.area / 10000).toFixed(3)
+    },
+    state: S
+  };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = (S.name || '积木排版方案').replace(/[\\/:*?"<>|]/g, '_') + '.json';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+  toast('已导出 JSON');
+}
+/* =========================================================================
+   明细表
+   ========================================================================= */
+function pieceMeta(p) {
+  const odd = !p.full && p.area < p.w * p.h - 0.02;
+  let type = p.full ? '整板' : (p.src === 'rem' ? `切割·余料${p.matNo}` : `切割·板${p.matNo}`);
+  if (p.blocked) type += '·开孔';
+  const notes = [];
+  if (p.rot) notes.push('竖放');
+  if (p.cutRot) notes.push('余料转90°');
+  if (odd) notes.push('异形裁切');
+  else if (!p.full) notes.push('直线裁切');
+  // 切割位置：在该块料（新板/余料）上的左下角坐标，料左下角为 (0, 0)
+  const from = p.full ? '整板整用' : `${p.src === 'rem' ? '余料' + p.matNo : '板' + p.matNo} 上 (${fmt(p.cutX)}, ${fmt(p.cutY)})`;
+  return { type, odd, from, note: notes.join(' · ') };
+}
+
+function renderTable() {
+  const tb = $('tblBody');
+  tb.innerHTML = pieces.map(p => {
+    const m = pieceMeta(p);
+    const cls = p.blocked ? 't-hole' : (!p.full ? 't-cut' : '');
+    return `<tr><td>#${p.no}</td><td class="${cls}">${m.type}</td><td>${fmt(p.w)} × ${fmt(p.h)}</td><td>${p.area.toFixed(0)}</td><td>${fmt(ux(p.x))}, ${fmt(uy(p.y, p.h))}</td><td>${m.from}</td><td>${m.note}</td></tr>`;
+  }).join('');
+  $('tblCount').textContent = `${pieces.length} 块`;
+
+  // 余料清单（按编号 1、2、3… 列出，标清每条从哪张板的哪个位置切下来、现在还在不在）
+  const rl = $('remList');
+  const rc = $('remCount');
+  const all = material.all || material.left || [];
+  const left = material.left || [];
+  if (rc) {
+    rc.textContent = left.length
+      ? `共 ${all.length} 条（编号 1–${all.length}）· 剩余 ${left.length} 条 · 合计 ${(left.reduce((a, r) => a + r.w * r.h, 0) / 10000).toFixed(2)} m²`
+      : '';
+  }
+  if (rl) {
+    const srcTxt = s => !s ? '—' : (s.kind === 'rem' ? `余料${s.no} (${fmt(s.x)}, ${fmt(s.y)})` : `板${s.no} (${fmt(s.x)}, ${fmt(s.y)})`);
+    const row = (r, used) => `<div class="obs${used ? ' is-used' : ''}"><span class="dot"></span>` +
+      `<span class="nm">余料${r.no}<em>${used ? `已切成 #${r.usedBy}` : '剩余'} · 来自 ${srcTxt(r.src)}</em></span>` +
+      `<span class="sz">${fmt(r.w)}×${fmt(r.h)}</span></div>`;
+    rl.innerHTML = all.length
+      ? all.map(r => row(r, !!r.usedBy)).join('')
+      : '<div class="empty">没有剩余余料（都吃干净了）</div>';
+  }
+}
+
+function copyTable() {
+  const rows = [['编号', '类型', '占位宽(cm)', '占位高(cm)', '实际面积(cm²)', 'X(cm)', 'Y(cm)', '切割位置(来源)', '备注']];
+  pieces.forEach(p => {
+    const m = pieceMeta(p);
+    rows.push([p.no, m.type, fmt(p.w), fmt(p.h), p.area.toFixed(0), fmt(ux(p.x)), fmt(uy(p.y, p.h)), m.from, m.note]);
+  });
+  const left = material.left || [];
+  if (left.length) {
+    rows.push([]);
+    rows.push(['剩余余料']);
+    left.forEach(r => {
+      const s = r.src;
+      rows.push([`余料${r.no}`, `${fmt(r.w)}×${fmt(r.h)}`, s ? `${s.kind === 'rem' ? '余料' + s.no : '板' + s.no} (${fmt(s.x)}, ${fmt(s.y)})` : '—']);
+    });
+  }
+  const text = rows.map(r => r.join('\t')).join('\n');
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(
+      () => toast('明细已复制，可直接粘贴到表格'),
+      () => toast('复制失败，请手动选择表格内容')
+    );
+  } else {
+    toast('当前环境不支持自动复制');
+  }
+}
+
+/* =========================================================================
+   下料图：每张整板怎么切（选板 → 看裁切方案 → 图上标下刀位置）
+   ========================================================================= */
+let hlPlate = null;        // 画布上要圈出来的那张板（不写进方案状态）
+let cutSel = null;
+let cutOnlyCut = true;
+
+function buildPlans() {
+  const map = new Map();
+  const get = n => {
+    let v = map.get(n);
+    if (!v) { v = { no: n, pieces: [], rems: [], holes: 0 }; map.set(n, v); }
+    return v;
+  };
+  for (const p of pieces) if (p.matKind === 'plate') get(p.matNo).pieces.push(p);
+  for (const r of (material.all || [])) {
+    if (r.src && r.src.kind === 'plate') get(r.src.no).rems.push(r);
+  }
+  const arr = [...map.values()].sort((a, b) => a.no - b.no);
+  for (const pl of arr) {
+    // 开孔的板也得算进「要加工」：插座压在整板中间时，是整板 + 挖孔，不是整板直用
+    pl.cut = pl.pieces.some(p => !p.full);
+    pl.holes = pl.pieces.reduce((a, p) => a + pieceHoles(p).length, 0);
+    pl.work = pl.cut || pl.holes > 0;
+  }
+  return arr;
+}
+
+/* 某一块料要挖的孔：把遮挡物与这块的交集换算成「料坐标」（料的左下角为 0,0） */
+function pieceHoles(p) {
+  const out = [];
+  for (const o of S.obstacles) {
+    const ix = Math.max(o.x, p.x), iy = Math.max(o.y, p.y);
+    const iw = Math.min(o.x + o.w, p.x + p.w) - ix;
+    const ih = Math.min(o.y + o.h, p.y + p.h) - iy;
+    if (iw > 0.05 && ih > 0.05) {
+      out.push({
+        name: o.name,
+        w: +iw.toFixed(2), h: +ih.toFixed(2),
+        x: +(p.cutX + (ix - p.x)).toFixed(2),
+        y: +(p.cutY + (p.y + p.h - iy - ih)).toFixed(2)
+      });
+    }
+  }
+  return out;
+}
+
+// 单张板的裁切示意图：板为底，蓝块=切下来上台面的块，橙块=余料，红虚线=下刀线
+// 注意：板有可能被竖着裁（25.6 宽 × 51.2 高），尺寸要用这块板自己的 pw/ph，不能用默认的横板尺寸
+function planSvg(pl) {
+  const f0 = pl.pieces[0] || {};
+  const PW = f0.pw || S.plateW, PH = f0.ph || S.plateH;
+  const padL = 17, padT = 7, padR = 9, padB = 14;
+  const W = PW + padL + padR, H = PH + padT + padB;
+  const base = Math.max(1.1, Math.min(PW, PH) / 10) * (PW < PH ? 1.15 : 1);
+  const X = x => +(padL + x).toFixed(2);
+  const Y = (y, h) => +(padT + (PH - y - h)).toFixed(2);
+  const top = padT, bottom = padT + PH;
+  const P = [];
+  P.push(`<svg viewBox="0 0 ${W.toFixed(1)} ${H.toFixed(1)}" xmlns="http://www.w3.org/2000/svg" font-family="'Noto Sans SC',sans-serif">`);
+  P.push('<defs><pattern id="hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">' +
+    '<line x1="0" y1="0" x2="0" y2="5" stroke="#e0a44f" stroke-width="1.1" opacity=".55"/></pattern></defs>');
+
+  // 整板底
+  P.push(`<rect x="${X(0)}" y="${Y(0, PH)}" width="${PW}" height="${PH}" fill="#f8fafd" stroke="#c9d5e7" stroke-width="0.3"/>`);
+
+  const label = (x, y, w, h, t1, t2, c1, c2) => {
+    const cx = X(x + w / 2), cy = Y(y, h) + h / 2;
+    const fs1 = base * 1.02, fs2 = base * 0.76;
+    const fit = (t, fs) => t.length * fs * 0.62 < w * 0.96;
+    const two = t2 && h > fs1 * 2.3 && fit(t2, fs2);
+    if (fit(t1, fs1) || t1.length <= 3) {
+      P.push(`<text x="${cx}" y="${two ? cy - fs1 * 0.4 : cy}" font-size="${fs1.toFixed(2)}" font-weight="600"` +
+        ` fill="${c1}" text-anchor="middle" dominant-baseline="middle">${t1}</text>`);
+    }
+    if (two) {
+      P.push(`<text x="${cx}" y="${(cy + fs1 * 0.92).toFixed(2)}" font-size="${fs2.toFixed(2)}"` +
+        ` fill="${c2}" text-anchor="middle" dominant-baseline="middle">${t2}</text>`);
+    }
+  };
+
+  // 余料
+  for (const r of pl.rems) {
+    P.push(`<rect x="${X(r.src.x)}" y="${Y(r.src.y, r.h)}" width="${r.w}" height="${r.h}" fill="#fdf3e2" stroke="#dfa353" stroke-width="0.26" stroke-dasharray="1.6 1.2"/>`);
+    P.push(`<rect x="${X(r.src.x)}" y="${Y(r.src.y, r.h)}" width="${r.w}" height="${r.h}" fill="url(#hatch)" stroke="none"/>`);
+    label(r.src.x, r.src.y, r.w, r.h, `余${r.no}`, `${fmt(r.w)}×${fmt(r.h)}`, '#a9691a', '#b98a4a');
+  }
+  // 上台面的块
+  for (const p of pl.pieces) {
+    P.push(`<rect x="${X(p.cutX)}" y="${Y(p.cutY, p.h)}" width="${p.w}" height="${p.h}" fill="#d9e5f7" stroke="#4b6b96" stroke-width="0.34" stroke-dasharray="${p.full ? '0' : '2 1.4'}"/>`);
+    label(p.cutX, p.cutY, p.w, p.h, `#${p.no}`, `${fmt(p.w)}×${fmt(p.h)}`, '#22406b', '#5a7599');
+  }
+
+  // 挖孔（插座 / 开关等压在板上的位置）：红框标出孔洞在块上的位置和大小
+  for (const p of pl.pieces) {
+    for (const h of pieceHoles(p)) {
+      P.push(`<rect x="${X(h.x)}" y="${Y(h.y, h.h)}" width="${h.w}" height="${h.h}" fill="rgba(217,72,63,.14)" stroke="#d9483f" stroke-width="0.3" stroke-dasharray="2 1.2"/>`);
+      const fs = base * 0.58;
+      const cx = X(h.x + h.w / 2), cy = Y(h.y, h.h) + h.h / 2;
+      const roomW = h.w * 0.94 > 7 * fs * 0.58;
+      const roomH = h.h > fs * 2.3;
+      if (roomW && roomH) {
+        // 孔够大：里面写「孔」+ 尺寸两行
+        P.push(`<text x="${cx}" y="${(cy - fs * 0.52).toFixed(2)}" font-size="${fs.toFixed(2)}" font-weight="600" fill="#c23c33" text-anchor="middle" dominant-baseline="middle">孔</text>`);
+        P.push(`<text x="${cx}" y="${(cy + fs * 0.62).toFixed(2)}" font-size="${(fs * 0.86).toFixed(2)}" fill="#c23c33" text-anchor="middle" dominant-baseline="middle">${fmt(h.w)}×${fmt(h.h)}</text>`);
+      } else if (h.w > 2 * fs) {
+        P.push(`<text x="${cx}" y="${cy.toFixed(2)}" font-size="${fs.toFixed(2)}" font-weight="600" fill="#c23c33" text-anchor="middle" dominant-baseline="middle">孔</text>`);
+      } else {
+        // 孔太小：只在旁边引出文字
+        P.push(`<text x="${(X(h.x) + h.w / 2).toFixed(2)}" y="${(Y(h.y, h.h) - fs * 0.6).toFixed(2)}" font-size="${fs.toFixed(2)}" fill="#c23c33" text-anchor="middle">孔 ${fmt(h.w)}×${fmt(h.h)}</text>`);
+      }
+
+      // 孔位尺寸：孔离块的左边 / 底边各多少（跟表里「在 #N 上：左…下…」一致）
+      const hfs = base * 0.6;
+      const hx = +(h.x - p.cutX).toFixed(2), hy = +(h.y - p.cutY).toFixed(2);
+      const by = Y(p.cutY, 0), bx = X(p.cutX);
+      if (hx > 0.4) {
+        const y = Y(h.y, h.h) + h.h / 2;
+        // 孔太扁时把数字放到线下方，避免压住孔里的「孔」字
+        const labY = h.h < 4 ? y + hfs * 0.95 : y - hfs * 0.62;
+        P.push(`<line x1="${bx}" y1="${y}" x2="${X(h.x)}" y2="${y}" stroke="#d9483f" stroke-width="0.16" stroke-dasharray="1.4 1"/>`);
+        P.push(`<text x="${((bx + X(h.x)) / 2).toFixed(2)}" y="${labY.toFixed(2)}" font-size="${hfs.toFixed(2)}" fill="#c23c33" text-anchor="middle" style="paint-order:stroke" stroke="#d9e5f7" stroke-width="${(hfs * 0.55).toFixed(2)}" stroke-linejoin="round">${fmt(hx)}</text>`);
+      }
+      if (hy > 0.4) {
+        // 竖尺寸线走孔的右边，避开块号所在的中间位置；贴右边放不下时退回孔左
+        let x = X(h.x + h.w) + 1.6, tx = x + 1.4, anchor = 'start';
+        if (x > X(PW) - 4) { x = X(h.x) - 1.6; tx = x - 1.4; anchor = 'end'; }
+        P.push(`<line x1="${x}" y1="${by}" x2="${x}" y2="${Y(h.y, 0)}" stroke="#d9483f" stroke-width="0.16" stroke-dasharray="1.4 1"/>`);
+        P.push(`<text x="${tx.toFixed(2)}" y="${((by + Y(h.y, 0)) / 2).toFixed(2)}" font-size="${hfs.toFixed(2)}" fill="#c23c33" text-anchor="${anchor}" dominant-baseline="middle" style="paint-order:stroke" stroke="#d9e5f7" stroke-width="${(hfs * 0.55).toFixed(2)}" stroke-linejoin="round">${fmt(hy)}</text>`);
+      }
+    }
+  }
+
+  // 边尺寸：底边与左边各画一条完整尺寸链（左余 | 块宽 | 右余；下余 | 块高 | 上余）
+  if (pl.cut) {
+    const p = pl.pieces.find(q => !q.full) || pl.pieces[0];
+    const dx = p.cutX, dy = p.cutY, uw = p.w, uh = p.h;
+    const fs = base * 0.72;
+    const dimY = padT + PH + 6.5, dimX = padL - 6;
+    const tickX = x => P.push(`<line x1="${x}" y1="${dimY - 1.9}" x2="${x}" y2="${dimY + 1.9}" stroke="#aab6c9" stroke-width="0.18"/>`);
+    const tickY = y => P.push(`<line x1="${dimX - 1.9}" y1="${y}" x2="${dimX + 1.9}" y2="${y}" stroke="#aab6c9" stroke-width="0.18"/>`);
+    const segX = (a, b, txt, strong) => {
+      if (b - a < 0.8) return;
+      P.push(`<text x="${((X(a) + X(b)) / 2).toFixed(2)}" y="${(dimY + 4.6).toFixed(2)}" font-size="${fs.toFixed(2)}"` +
+        ` fill="${strong ? '#5b6678' : '#8691a5'}" text-anchor="middle">${txt}</text>`);
+    };
+    const segY = (a, b, txt, strong) => {
+      if (b - a < 0.8) return;
+      const yc = ((top + PH - b) + (top + PH - a)) / 2;
+      P.push(`<text transform="translate(${(dimX - 2.7).toFixed(2)},${yc.toFixed(2)}) rotate(-90)" font-size="${fs.toFixed(2)}"` +
+        ` fill="${strong ? '#5b6678' : '#8691a5'}" text-anchor="middle">${txt}</text>`);
+    };
+    // 底边尺寸链
+    P.push(`<line x1="${X(0)}" y1="${dimY}" x2="${X(PW)}" y2="${dimY}" stroke="#c2ccdb" stroke-width="0.18"/>`);
+    [0, dx, dx + uw, PW].forEach(v => tickX(X(v)));
+    segX(0, dx, fmt(dx));
+    segX(dx, dx + uw, fmt(uw), true);
+    segX(dx + uw, PW, fmt(Math.max(0, PW - dx - uw)));
+    // 左边尺寸链
+    P.push(`<line x1="${dimX}" y1="${top}" x2="${dimX}" y2="${bottom}" stroke="#c2ccdb" stroke-width="0.18"/>`);
+    [0, dy, dy + uh, PH].forEach(v => tickY(top + PH - v));
+    segY(0, dy, fmt(dy));
+    segY(dy, dy + uh, fmt(uh), true);
+    segY(dy + uh, PH, fmt(Math.max(0, PH - dy - uh)));
+    // 与板的对位虚线（看得出块贴哪条边）
+    P.push(`<line x1="${X(dx)}" y1="${top}" x2="${X(dx)}" y2="${bottom}" stroke="#dde5f0" stroke-width="0.14" stroke-dasharray="1.6 1.6"/>`);
+    if (dx + uw < PW - 0.05) {
+      P.push(`<line x1="${X(dx + uw)}" y1="${top}" x2="${X(dx + uw)}" y2="${bottom}" stroke="#dde5f0" stroke-width="0.14" stroke-dasharray="1.6 1.6"/>`);
+    }
+    P.push(`<line x1="${X(0)}" y1="${top + PH - dy}" x2="${X(PW)}" y2="${top + PH - dy}" stroke="#dde5f0" stroke-width="0.14" stroke-dasharray="1.6 1.6"/>`);
+    if (dy + uh < PH - 0.05) {
+      P.push(`<line x1="${X(0)}" y1="${top + PH - dy - uh}" x2="${X(PW)}" y2="${top + PH - dy - uh}" stroke="#dde5f0" stroke-width="0.14" stroke-dasharray="1.6 1.6"/>`);
+    }
+  }
+
+  // 原点 + 板尺寸
+  P.push(`<circle cx="${X(0)}" cy="${bottom}" r="${(base * 0.3).toFixed(2)}" fill="#2f6feb"/>`);
+  P.push(`<text x="${X(0)}" y="${(bottom + base * 1.5).toFixed(2)}" font-size="${(base * 0.68).toFixed(2)}" fill="#2f6feb" text-anchor="middle">0,0</text>`);
+  P.push(`<text x="${X(PW)}" y="${(top - 3.4).toFixed(2)}" font-size="${(base * 0.72).toFixed(2)}" fill="#98a2b3" text-anchor="end">板 ${fmt(PW)}×${fmt(PH)}${PW < PH ? '（竖放裁切）' : ''}</text>`);
+  P.push('</svg>');
+  return P.join('');
+}
+
+function renderCutView(pl) {
+  const v = $('cutView');
+  if (!pl) {
+    v.innerHTML = '<div class="empty">这张板没有需要下刀的地方</div>';
+    return;
+  }
+  const used = pl.rems.filter(r => r.usedBy);
+  const rows = [];
+  for (const p of pl.pieces) {
+    rows.push(`<tr><td class="b">#${p.no}</td><td>上台面的块</td><td>${fmt(p.w)} × ${fmt(p.h)}</td>` +
+      `<td>左 ${fmt(p.cutX)} · 下 ${fmt(p.cutY)}</td><td>${p.rot ? '竖放' : '横放'}</td></tr>`);
+  }
+  for (const r of pl.rems) {
+    const st = r.usedBy ? `已再切成 #${r.usedBy}${r.childs && r.childs.length ? ' + 余料' + r.childs.map(c => c.no).join('/') : ''}` : '剩余待用';
+    rows.push(`<tr><td class="o">余${r.no}</td><td>余料</td><td>${fmt(r.w)} × ${fmt(r.h)}</td>` +
+      `<td>左 ${fmt(r.src.x)} · 下 ${fmt(r.src.y)}</td><td>${st}</td></tr>`);
+  }
+  for (const p of pl.pieces) {
+    for (const h of pieceHoles(p)) {
+      rows.push(`<tr><td style="color:#c23c33;font-weight:600">孔</td><td>${h.name} 挖孔</td><td>${fmt(h.w)} × ${fmt(h.h)}</td>` +
+        `<td>在 #${p.no} 上：左 ${fmt(h.x)} · 下 ${fmt(h.y)}</td><td style="color:#c23c33">开孔</td></tr>`);
+    }
+  }
+  const sub = planSubText(pl);
+  v.innerHTML =
+    `<div class="vh">板 ${pl.no}${pl.cut ? '' : (pl.holes ? ' · 整板 + 挖孔' : ' · 整板直用')}</div>` +
+    `<div class="vsub">${sub}</div>` +
+    planSvg(pl) +
+    '<div class="legend"><span><i style="background:#d9e5f7;border:1px solid #4b6b96"></i>上台面的块</span>' +
+    '<span><i style="background:#fdf3e2;border:1px dashed #dfa353"></i>余料（编号固定）</span>' +
+    '<span><i style="background:rgba(217,72,63,.18);border:1px solid #d9483f"></i>挖孔</span>' +
+    '<span>坐标＝料的左下角起算</span></div>' +
+    '<table class="kv"><thead><tr><th>编号</th><th>类型</th><th>尺寸 (cm)</th><th>在这张板上的位置（左 / 下）</th><th>状态</th></tr></thead>' +
+    `<tbody>${rows.join('')}</tbody></table>` +
+    (pl.rems.some(r => r.usedBy)
+      ? '<div class="vsub" style="margin-top:10px">标着「已再切」的余料还会被再切一次（切出来的块更小），它在余料上的下刀位置见「下料明细」里的「切割位置（来源）」列。</div>'
+      : '');
+}
+
+function renderCutPlan() {
+  const plans = buildPlans();
+  const cutN = plans.filter(p => p.cut).length;
+  const holeN = plans.reduce((a, p) => a + p.holes, 0);
+  if ($('cutSub')) {
+    $('cutSub').textContent = `新板 ${plans.length} 张 · 需要下刀 ${cutN} 张 · 要挖孔 ${holeN} 块 · 板 ${fmt(S.plateW)}×${fmt(S.plateH)} cm`;
+  }
+  $('btnCutFilter').textContent = cutOnlyCut ? '显示全部板' : '只看要加工的板';
+  const shown = cutOnlyCut ? plans.filter(p => p.work) : plans;
+  const list = $('cutList');
+  if (!plans.length) {
+    list.innerHTML = '<div class="empty">还没有底板</div>';
+    $('cutView').innerHTML = '<div class="empty">先把墙填上</div>';
+    return;
+  }
+  if (!shown.length) {
+    list.innerHTML = '<div class="empty">没有需要加工的板</div>';
+    $('cutView').innerHTML = '<div class="empty">这面墙用整板就够了</div>';
+    return;
+  }
+  if (cutSel == null || !shown.some(p => p.no === cutSel)) cutSel = shown[0].no;
+  list.innerHTML = `<div class="grp">${cutOnlyCut ? '要加工（切开或挖孔）的板' : '全部新板'}（${shown.length}）</div>` +
+    shown.map(p => {
+      const pieceTxt = p.pieces.map(q => `#${q.no}`).join('、');
+      const tag = p.cut
+        ? `<em>${pieceTxt} + 余料${p.rems.length}</em>`
+        : (p.holes ? '<em>整板挖孔</em>' : '<em style="color:#98a2b3">整板</em>');
+      const dims = p.cut
+        ? p.pieces.filter(q => !q.full).map(q => `${fmt(q.w)}×${fmt(q.h)}`).join(' / ')
+        : '整块直接用';
+      return `<div class="it${p.no === cutSel ? ' on' : ''}" data-no="${p.no}">` +
+        `<div class="t"><span>板 ${p.no}</span>${tag}</div>` +
+        `<div class="d">${dims}${p.holes ? ` · 挖孔 ${p.holes}` : ''}</div></div>`;
+    }).join('');
+  renderCutView(shown.find(p => p.no === cutSel));
+}
+
+function openCutPlan(no) {
+  const plans = buildPlans();
+  if (!plans.length) { toast('还没有底板，先设置墙面尺寸'); return; }
+  if (no != null) {
+    const pl = plans.find(p => p.no === no);
+    if (pl && !pl.work) cutOnlyCut = false;      // 整板直用（既没切也没孔）的板不在筛选里
+    cutSel = no;
+  } else {
+    cutOnlyCut = plans.some(p => p.work);
+    cutSel = null;
+  }
+  renderCutPlan();
+  $('cutModal').classList.add('on');
+}
+function closeCutPlan() { $('cutModal').classList.remove('on'); }
+function locatePlate() {
+  if (cutSel == null) return;
+  hlPlate = cutSel;
+  closeCutPlan();
+  draw();
+  const n = pieces.filter(p => p.matKind === 'plate' && p.matNo === cutSel).length;
+  toast(n ? `已在画布上圈出板 ${cutSel}（${n} 块）` : `板 ${cutSel} 在画布上找不到`);
+}
+
+function planSubText(pl) {
+  const cuts = pl.pieces.filter(p => !p.full);
+  const holeList = [];
+  for (const p of pl.pieces) for (const h of pieceHoles(p)) holeList.push(`${h.name} ${fmt(h.w)}×${fmt(h.h)}`);
+  const parts = [];
+  if (cuts.length) {
+    const f0 = cuts[0];
+    parts.push(`从左边 ${fmt(f0.cutX)} cm、从底边 ${fmt(f0.cutY)} cm 处下刀，切出 ${cuts.length} 块 + ${pl.rems.length} 条余料`);
+  }
+  if (holeList.length) parts.push(`要挖 ${holeList.length} 个孔（${holeList.join('、')}），位置见图中红框`);
+  return parts.length ? `在这张板上：${parts.join('；')}` : '整块直接上台面，不用下刀';
+}
+
+/* =========================================================================
+   下料图导出：单张 / 全部（PNG）
+   ========================================================================= */
+function planBoxOf(svg) {
+  const m = /viewBox="0 0 ([\d.]+) ([\d.]+)"/.exec(svg);
+  return { w: m ? +m[1] : 100, h: m ? +m[2] : 100 };
+}
+function svgToImage(svg) {
+  return new Promise((res, rej) => {
+    const img = new Image();
+    img.onload = () => res(img);
+    img.onerror = () => rej(new Error('svg load fail'));
+    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+  });
+}
+// 表格行：[颜色类, 编号, 类型, 尺寸, 位置, 状态]
+function planRows(pl) {
+  const rows = [];
+  for (const p of pl.pieces) {
+    rows.push(['b', `#${p.no}`, '上台面的块', `${fmt(p.w)}×${fmt(p.h)}`,
+      `左 ${fmt(p.cutX)} · 下 ${fmt(p.cutY)}`, p.rot ? '竖放' : '横放']);
+  }
+  for (const r of pl.rems) {
+    rows.push(['o', `余${r.no}`, '余料', `${fmt(r.w)}×${fmt(r.h)}`,
+      `左 ${fmt(r.src.x)} · 下 ${fmt(r.src.y)}`, r.usedBy ? `已切成 #${r.usedBy}` : '剩余待用']);
+  }
+  for (const p of pl.pieces) {
+    for (const h of pieceHoles(p)) {
+      rows.push(['h', '孔', `${h.name} 挖孔`, `${fmt(h.w)}×${fmt(h.h)}`,
+        `在 #${p.no}：左 ${fmt(h.x)} · 下 ${fmt(h.y)}`, '开孔']);
+    }
+  }
+  return rows;
+}
+function ellipsize(g, txt, maxW) {
+  if (g.measureText(txt).width <= maxW) return txt;
+  let s = txt;
+  while (s.length > 1 && g.measureText(s + '…').width > maxW) s = s.slice(0, -1);
+  return s + '…';
+}
+function downloadCanvas(c, name) {
+  const done = () => toast(`已导出 ${name}`);
+  if (c.toBlob) {
+    c.toBlob(b => {
+      if (!b) { toast('导出失败：浏览器不支持'); return; }
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(b);
+      a.download = name;
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
+      done();
+    }, 'image/png');
+  } else {
+    const a = document.createElement('a');
+    a.href = c.toDataURL('image/png');
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    done();
+  }
+}
+
+// 一张板一张图：标题 + 板切分图 + 明细表 + 图例
+async function planSheet(pl, q) {
+  q = q || 2;
+  const svg = planSvg(pl), box = planBoxOf(svg);
+  const img = await svgToImage(svg);
+  const W = 1060, pad = 46;
+  const imgW = W - pad * 2, imgH = imgW * box.h / box.w;
+  const rows = planRows(pl);
+  const rowH = 27;
+  const thumbTop = 132;
+  const legendTop = thumbTop + imgH + 16;
+  const tblTop = legendTop + 30;
+  const tblH = 30 + rows.length * rowH + 12;
+  const noteY = tblTop + tblH + 8;
+  const noteH = pl.rems.some(r => r.usedBy) ? 22 : 0;
+  const H = Math.ceil(noteY + noteH + 58);
+  const c = document.createElement('canvas');
+  c.width = W * q; c.height = H * q;
+  const g = c.getContext('2d');
+  g.scale(q, q);
+  g.fillStyle = '#fff'; g.fillRect(0, 0, W, H);
+  g.textBaseline = 'alphabetic';
+  g.textAlign = 'left';
+
+  // 标题区
+  g.fillStyle = '#16202f';
+  g.font = "700 26px 'Noto Sans SC','Microsoft YaHei',sans-serif";
+  g.fillText(`板 ${pl.no} · 下料图`, pad, 56);
+  g.textAlign = 'right';
+  g.fillStyle = '#8a94a6';
+  g.font = "400 14px 'Noto Sans SC','Microsoft YaHei',sans-serif";
+  g.fillText(`板 ${fmt(pl.pieces[0].pw || S.plateW)}×${fmt(pl.pieces[0].ph || S.plateH)} cm　｜　${S.name || '积木墙'}`, W - pad, 56);
+  g.textAlign = 'left';
+  g.fillStyle = '#5b6678';
+  g.font = "400 13px 'Noto Sans SC','Microsoft YaHei',sans-serif";
+  g.fillText(ellipsize(g, planSubText(pl), W - pad * 2), pad, 84);
+  g.strokeStyle = '#e6eaf1'; g.lineWidth = 1.5;
+  g.beginPath(); g.moveTo(pad, 100); g.lineTo(W - pad, 100); g.stroke();
+
+  // 板切分图
+  g.drawImage(img, pad, thumbTop, imgW, imgH);
+
+  // 图例
+  g.font = "400 12px 'Noto Sans SC','Microsoft YaHei',sans-serif";
+  g.fillStyle = '#7b8698';
+  let lx = pad;
+  const legend = (color, label, dashed) => {
+    g.fillStyle = color;
+    g.fillRect(lx, legendTop - 9, 10, 10);
+    if (dashed) { g.strokeStyle = '#d9483f'; g.lineWidth = 1; g.setLineDash([2, 2]); g.strokeRect(lx + .5, legendTop - 8.5, 9, 9); g.setLineDash([]); }
+    g.fillStyle = '#7b8698';
+    g.fillText(label, lx + 15, legendTop);
+    lx += 15 + g.measureText(label).width + 20;
+  };
+  legend('#d9e5f7', '上台面的块');
+  legend('#fdf3e2', '余料（编号固定）');
+  legend('rgba(217,72,63,.18)', '挖孔', true);
+  g.fillText('坐标＝料的左下角 0,0，尺寸单位 cm（含 0.2 板缝）', lx + 4, legendTop);
+
+  // 明细表
+  const cols = [pad, pad + 92, pad + 300, pad + 470, pad + 760];
+  g.fillStyle = '#f8fafd';
+  g.fillRect(pad, tblTop, W - pad * 2, 30);
+  g.font = "600 11.5px 'Noto Sans SC','Microsoft YaHei',sans-serif";
+  g.fillStyle = '#7b8698';
+  ['编号', '类型', '尺寸 (cm)', '在料上的位置（左 / 下）', '状态'].forEach((t, i) => g.fillText(t, cols[i] + 8, tblTop + 20));
+  rows.forEach((r, i) => {
+    const y = tblTop + 30 + i * rowH;
+    if (i % 2 === 1) { g.fillStyle = '#fcfdff'; g.fillRect(pad, y, W - pad * 2, rowH); }
+    g.fillStyle = r[0] === 'b' ? '#2b5a92' : (r[0] === 'o' ? '#b06914' : '#c23c33');
+    g.font = `600 12.5px 'Noto Sans SC','Microsoft YaHei',sans-serif`;
+    g.fillText(r[1], cols[0] + 8, y + 19);
+    g.fillStyle = '#33405a';
+    g.font = "400 12.5px 'Noto Sans SC','Microsoft YaHei',sans-serif";
+    g.fillText(r[2], cols[1] + 8, y + 19);
+    g.fillText(r[3], cols[2] + 8, y + 19);
+    g.fillText(r[4], cols[3] + 8, y + 19);
+    g.fillStyle = r[0] === 'h' ? '#c23c33' : '#5b6678';
+    g.fillText(r[5], cols[4] + 8, y + 19);
+    g.strokeStyle = '#f1f5fa'; g.lineWidth = 1;
+    g.beginPath(); g.moveTo(pad, y + rowH); g.lineTo(W - pad, y + rowH); g.stroke();
+  });
+
+  if (noteH) {
+    g.fillStyle = '#98a2b3';
+    g.font = "400 11.5px 'Noto Sans SC','Microsoft YaHei',sans-serif";
+    g.fillText('标着「已再切成 #N」的余料还会被再切一次，它在余料上的下刀位置见「下料明细」的切割位置（来源）列。', pad, noteY + 14);
+  }
+
+  // 页脚
+  g.fillStyle = '#a3acbc';
+  g.font = "400 12px 'Noto Sans SC','Microsoft YaHei',sans-serif";
+  g.fillText(`${new Date().toLocaleDateString('zh-CN')} 生成　·　「板N」＝第 N 张新板，「余N」＝第 N 条切割剩余料`, pad, H - 24);
+  return c;
+}
+
+// 全部板：两列卡片，一页看完
+async function planSheetAll(list, q) {
+  q = q || 2;
+  const W = 1520, pad = 40, gap = 34, cols = 2;
+  const cardW = (W - pad * 2 - gap) / cols;
+  const cardH = 470, headH = 56;
+  const rows = Math.ceil(list.length / cols);
+  const H = Math.ceil(headH + pad + rows * (cardH + gap));
+  const imgs = await Promise.all(list.map(pl => svgToImage(planSvg(pl)).then(img => ({ img, pl, box: planBoxOf(planSvg(pl)) }))));
+  const c = document.createElement('canvas');
+  c.width = W * q; c.height = H * q;
+  const g = c.getContext('2d');
+  g.scale(q, q);
+  g.fillStyle = '#fff'; g.fillRect(0, 0, W, H);
+  g.textBaseline = 'alphabetic';
+  g.textAlign = 'left';
+  g.fillStyle = '#16202f';
+  g.font = "700 24px 'Noto Sans SC','Microsoft YaHei',sans-serif";
+  g.fillText('积木底板下料图 · 每张板怎么切', pad, 44);
+  g.textAlign = 'right';
+  g.fillStyle = '#8a94a6';
+  g.font = "400 13px 'Noto Sans SC','Microsoft YaHei',sans-serif";
+  g.fillText(`${S.name || '积木墙'}　｜　板 ${fmt(S.plateW)}×${fmt(S.plateH)} cm　｜　共 ${list.length} 张需要加工`, W - pad, 44);
+  g.textAlign = 'left';
+
+  imgs.forEach((it, i) => {
+    const cx = pad + (i % cols) * (cardW + gap);
+    const cy = headH + pad + Math.floor(i / cols) * (cardH + gap);
+    // 卡片框
+    g.fillStyle = '#fcfdff';
+    g.fillRect(cx, cy, cardW, cardH);
+    g.strokeStyle = '#eaf0f7'; g.lineWidth = 1;
+    g.strokeRect(cx + .5, cy + .5, cardW - 1, cardH - 1);
+    // 标题
+    const pl = it.pl;
+    const tag = pl.cut ? `切 ${pl.pieces.filter(p => !p.full).length} 块 + 余料 ${pl.rems.length}` : '整板';
+    g.fillStyle = '#2b3852';
+    g.font = "600 14px 'Noto Sans SC','Microsoft YaHei',sans-serif";
+    g.fillText(`板 ${pl.no}`, cx + 14, cy + 26);
+    g.fillStyle = '#c07a12';
+    g.font = "500 11.5px 'Noto Sans SC','Microsoft YaHei',sans-serif";
+    g.fillText(tag + (pl.holes ? `　挖孔 ${pl.holes}` : ''), cx + 62, cy + 26);
+    // 图
+    const box = it.box, availW = cardW - 28, availH = 300;
+    const k = Math.min(availW / box.w, availH / box.h);
+    const iw = box.w * k, ih = box.h * k;
+    g.drawImage(it.img, cx + (cardW - iw) / 2, cy + 36 + (availH - ih) / 2, iw, ih);
+    // 摘要两行
+    const lines = planRows(pl).map(r => `${r[1]} ${r[2]} ${r[3]} ${r[4]}`.replace('上台面的块', '').replace('余料', '余'));
+    g.font = "400 11px 'Noto Sans SC','Microsoft YaHei',sans-serif";
+    g.fillStyle = '#5b6678';
+    const y0 = cy + 36 + availH + 16;
+    g.fillText(ellipsize(g, lines[0] || '', cardW - 28), cx + 14, y0);
+    if (lines[1]) g.fillText(ellipsize(g, lines[1], cardW - 28), cx + 14, y0 + 17);
+    if (lines[2]) {
+      g.fillStyle = '#98a2b3';
+      g.fillText(ellipsize(g, `等 ${lines.length} 项`, cardW - 28), cx + 14, y0 + 34);
+    }
+  });
+
+  g.fillStyle = '#a3acbc';
+  g.font = "400 12px 'Noto Sans SC','Microsoft YaHei',sans-serif";
+  g.fillText(`${new Date().toLocaleDateString('zh-CN')} 生成　·　坐标＝料的左下角 0,0　·　尺寸单位 cm　·　单张详图请在「下料图」里选板后导出`, pad, H - 18);
+  return c;
+}
+
+async function exportPlanPng(one) {
+  const plans = buildPlans();
+  const list = one ? plans.filter(p => p.no === cutSel) : plans.filter(p => p.work);
+  if (!list.length) { toast(one ? '先选一张板' : '没有需要加工的板'); return; }
+  const btn = one ? $('btnCutPng') : $('btnCutPngAll');
+  const old = btn ? btn.textContent : '';
+  if (btn) { btn.disabled = true; btn.textContent = '生成中…'; }
+  try {
+    const c = one ? await planSheet(list[0], 2) : await planSheetAll(list, 2);
+    downloadCanvas(c, one ? `下料图_板${list[0].no}_${stamp()}.png` : `下料图_全部${list.length}张_${stamp()}.png`);
+  } catch (err) {
+    toast('导出失败，请重试');
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = old; }
+  }
+}
+
+/* =========================================================================
+   导出
+   ========================================================================= */
+function modeName() {
+  if (S.mode === 'auto') return '自动混排';
+  return S.mode === 'rotated' ? '纵向铺' : (S.mode === 'stagger' ? '错缝铺' : '横向铺');
+}
+
+function makeExportCanvas() {
+  compute();
+  const bb = wall.bb;
+  const W = bb.w, H = bb.h;
+  const s = clamp(2100 / Math.max(W, 1), 2.4, 18);
+  const q = clamp(s / 4.6, 1, 3);          // 标注与字号随分辨率同步放大
+
+  // 附录：各边长 / 切割下刀位置 / 余料清单
+  const pts = (wall.pts && wall.pts.length >= 3) ? wall.pts : getPoints();
+  let peri = 0;
+  const edgeTxt = pts.map((A, i) => {
+    const B = pts[(i + 1) % pts.length];
+    const d = Math.hypot(B.x - A.x, B.y - A.y);
+    peri += d;
+    return `${i + 1})${fmt(d)}`;
+  }).join('　') + `　｜　周长 ${fmt(peri)} cm`;
+
+  const CAP = 60;
+  const cuts = pieces.filter(p => !p.full);
+  const rems = material.all || [];
+  const cutLines = cuts.slice(0, CAP).map(p =>
+    `#${p.no}　${p.matKind === 'rem' ? '余料' + p.matNo : '板' + p.matNo} 上 (${fmt(p.cutX)}, ${fmt(p.cutY)}) 下刀　→　${fmt(p.w)}×${fmt(p.h)}` +
+    (p.rot ? '　竖放' : '') + (p.cutRot ? '　余料转90°' : ''));
+  if (cuts.length > CAP) cutLines.push(`… 共 ${cuts.length} 块，完整清单见「下料明细」`);
+  // 挖孔位置：插座 / 开关等压在板上要开的洞
+  const holeLines = pieces.filter(p => p.blocked).slice(0, CAP).map(p => {
+    const hs = pieceHoles(p).map(h => `${h.name} ${fmt(h.w)}×${fmt(h.h)} 在块内 (${fmt(h.x)}, ${fmt(h.y)})`).join('　+　');
+    return `#${p.no}　挖孔　${hs || '（与遮挡相交）'}`;
+  });
+  const leftLines = cutLines.concat(holeLines);
+  const remLines = rems.slice(0, CAP).map(r => {
+    const src = r.src ? `${r.src.kind === 'rem' ? '余料' + r.src.no : '板' + r.src.no} (${fmt(r.src.x)}, ${fmt(r.src.y)})` : '—';
+    return `余料${r.no}　${fmt(r.w)}×${fmt(r.h)}　来自 ${src}${r.usedBy ? `　已切成 #${r.usedBy}` : '　剩余'}`;
+  });
+  if (rems.length > CAP) remLines.push(`… 共 ${rems.length} 条`);
+
+  const rows = Math.max(leftLines.length, remLines.length);
+  const lineH = 21 * q;
+  const appH = 48 * q + 26 * q + 22 * q + rows * lineH + 8 * q;   // 边长行 + 两栏标题 + 行
+
+  const padL = 92 * q, padR = 92 * q, padT = 104 * q;
+  const padB = 122 * q + appH;
+  const cw = Math.ceil(W * s + padL + padR);
+  const ch = Math.ceil(H * s + padT + padB);
+  const c = document.createElement('canvas');
+  c.width = cw; c.height = ch;
+  const g = c.getContext('2d');
+  g.fillStyle = '#ffffff';
+  g.fillRect(0, 0, cw, ch);
+
+  // 标题
+  g.textAlign = 'left'; g.textBaseline = 'alphabetic';
+  g.fillStyle = '#16202f';
+  g.font = `700 ${Math.round(30 * q)}px 'Noto Sans SC',sans-serif`;
+  g.fillText(`${S.name || '积木墙'} · 积木底板排版图`, padL, 52 * q);
+
+  const shapeTxt = S.shape === 'poly' ? `多边形(${wall.pts.length}点)` : '矩形';
+  g.textAlign = 'right';
+  g.fillStyle = '#8a94a6';
+  g.font = `400 ${Math.round(15 * q)}px 'Noto Sans SC',sans-serif`;
+  g.fillText(`墙面 ${shapeTxt} ${fmt(W)}×${fmt(H)} cm　｜　底板 ${fmt(S.plateW)}×${fmt(S.plateH)} cm　｜　${modeName()}　｜　板缝 ${fmt(S.gap)} cm　｜　原点 ${S.origin === 'bl' ? '左下' : '左上'}`, cw - padR, 52 * q);
+
+  g.strokeStyle = '#e6eaf1'; g.lineWidth = 2 * q;
+  g.beginPath(); g.moveTo(padL, 72 * q); g.lineTo(cw - padR, 72 * q); g.stroke();
+
+  drawScene(g, { scale: s, ox: padL - bb.x * s, oy: padT - bb.y * s }, { ui: false, flat: false, q, showOrigin: true });
+
+  // 附录区
+  const yTop = padT + H * s + 48 * q;
+  g.textAlign = 'left'; g.textBaseline = 'alphabetic';
+  g.font = `600 ${Math.round(13 * q)}px 'Noto Sans SC',sans-serif`;
+  g.fillStyle = '#5b6678';
+  g.fillText('各边长（cm）', padL, yTop);
+  g.font = `400 ${Math.round(13 * q)}px 'Noto Sans SC',sans-serif`;
+  g.fillStyle = '#3d4a60';
+  g.fillText(edgeTxt, padL + 92 * q, yTop);
+
+  const yH = yTop + 30 * q;
+  const colW = (cw - padL - padR - 34 * q) / 2;
+  g.font = `600 ${Math.round(13 * q)}px 'Noto Sans SC',sans-serif`;
+  g.fillStyle = '#5b6678';
+  g.fillText('切割下刀位置 / 挖孔（料的左下角为 0,0）', padL, yH);
+  g.fillText('余料清单（编号按产生顺序）', padL + colW + 34 * q, yH);
+
+  g.font = `400 ${Math.round(12 * q)}px 'Noto Sans SC',sans-serif`;
+  g.fillStyle = '#3d4a60';
+  leftLines.forEach((t, i) => g.fillText(t, padL, yH + 22 * q + i * lineH));
+  remLines.forEach((t, i) => g.fillText(t, padL + colW + 34 * q, yH + 22 * q + i * lineH));
+
+  // 页脚（统计一行，日期另起一小行，避免互相压住）
+  const fy = ch - 62 * q;
+  g.strokeStyle = '#e6eaf1'; g.lineWidth = 2 * q;
+  g.beginPath(); g.moveTo(padL, fy - 26 * q); g.lineTo(cw - padR, fy - 26 * q); g.stroke();
+
+  g.textAlign = 'left';
+  g.fillStyle = '#3d4a60';
+  g.font = `500 ${Math.round(16 * q)}px 'Noto Sans SC',sans-serif`;
+  g.fillText(`整板 ${stats.full} 块　切板 ${stats.cut} 块（余料复用 ${stats.rem || 0} 块）　合计 ${stats.total} 块　｜　新板 ${stats.plates || 0} 张（实际切开 ${stats.cutPlates || 0} 张）　余料剩 ${stats.remLeft || 0} 条　净面积 ${f2(stats.net)} m²　底板面积 ${f2(stats.area)} m²　｜　损耗 ${stats.waste.toFixed(1)}%`, padL, fy);
+
+  g.fillStyle = '#a3acbc';
+  g.font = `400 ${Math.round(13 * q)}px 'Noto Sans SC',sans-serif`;
+  g.fillText(`${new Date().toLocaleDateString('zh-CN')} 生成　·　尺寸单位 cm　·　「板N」＝第 N 张新板，「余料N」＝第 N 条切割剩余料`, padL, ch - 22 * q);
+
+  return c;
+}
+
+function stamp() {
+  const d = new Date();
+  const p = n => String(n).padStart(2, '0');
+  return `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}`;
+}
+
+function exportPng() {
+  if (draft) { toast('请先闭合或取消手绘轮廓，再导出'); return; }
+  const c = makeExportCanvas();
+  c.toBlob(blob => {
+    if (!blob) { toast('导出失败，请重试'); return; }
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `积木底板排版_${S.name || '积木墙'}_${stamp()}.png`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+    toast('PNG 已导出');
+  }, 'image/png');
+}
+
+function exportPdf() {
+  if (draft) { toast('请先闭合或取消手绘轮廓，再导出'); return; }
+  const c = makeExportCanvas();
+  const img = $('printImg');
+  img.onload = () => { setTimeout(() => window.print(), 60); };
+  img.src = c.toDataURL('image/png');
+  toast('已生成排版图，请在打印窗口选择「另存为 PDF」');
+}
+
+/* =========================================================================
+   提示
+   ========================================================================= */
+let toastTimer = null;
+function toast(msg) {
+  const el = $('toast');
+  el.textContent = msg;
+  el.classList.add('on');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('on'), 1900);
+}
+
+/* =========================================================================
+   启动
+   ========================================================================= */
+function boot() {
+  loadState();
+  S.obstacles.forEach(o => {
+    const m = /(\d+)$/.exec(o.id || '');
+    if (m) obsSeq = Math.max(obsSeq, +m[1]);
+  });
+  syncInputs();
+  bindUI();
+  resizeCanvas();
+  fitView();
+  renderAll();
+  updateZoomLabel();
+}
+
+boot();
+</script>
+</body>
+</html>

@@ -1,0 +1,1988 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>积木拼字排版工具 · 汉字/字母/数字 → 乐高砖块拼接方案</title>
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{
+    font:14px/1.55 "Microsoft YaHei","PingFang SC","Noto Sans SC",sans-serif;
+    color:#243044;background:#f2f5f9;overflow:hidden;
+    -webkit-font-smoothing:antialiased;
+  }
+  #app{display:flex;height:100vh}
+
+  /* ---------- 左侧 ---------- */
+  #side{
+    width:344px;flex:0 0 344px;background:#fff;border-right:1px solid #e6ecf4;
+    overflow-y:auto;padding:16px 14px 48px;
+  }
+  #side::-webkit-scrollbar{width:8px}
+  #side::-webkit-scrollbar-thumb{background:#dfe6f0;border-radius:4px}
+  .brand{display:flex;gap:10px;align-items:center;padding:2px 4px 14px}
+  .logo{
+    width:38px;height:38px;border-radius:11px;flex:0 0 38px;
+    background:linear-gradient(135deg,#2f6feb,#57a2ff);
+    box-shadow:0 6px 14px rgba(47,111,235,.28);
+    display:grid;place-items:center;color:#fff;font-size:17px;font-weight:700;
+  }
+  .brand h1{margin:0;font-size:15.5px;letter-spacing:.3px}
+  .brand p{margin:1px 0 0;font-size:11.5px;color:#8a94a6}
+
+  .card{background:#fbfcfe;border:1px solid #e8eef7;border-radius:14px;padding:12px 12px 13px;margin-bottom:12px}
+  .card h2{
+    margin:0 0 10px;font-size:12.5px;font-weight:700;color:#4a5771;
+    letter-spacing:.4px;display:flex;align-items:center;gap:7px;
+  }
+  .card h2::before{content:"";width:3px;height:12px;border-radius:2px;background:#2f6feb}
+
+  textarea#i-text{
+    width:100%;min-height:52px;resize:vertical;border:1px solid #dbe4f0;border-radius:10px;
+    padding:9px 10px;font:600 20px/1.35 "Microsoft YaHei",sans-serif;color:#16202f;
+    background:#fff;outline:none;letter-spacing:1px;
+  }
+  textarea#i-text:focus{border-color:#2f6feb;box-shadow:0 0 0 3px rgba(47,111,235,.12)}
+
+  .chips{display:flex;flex-wrap:wrap;gap:5px;margin:9px 0 4px}
+  .chip{
+    border:1px solid #e2e9f4;background:#fff;border-radius:8px;padding:2px 7px;
+    font-size:14px;line-height:1.35;cursor:pointer;color:#33405a;
+  }
+  .chip:hover{border-color:#9dc0f5;background:#f2f7ff}
+
+  .row{display:flex;align-items:center;gap:8px;margin:8px 0}
+  .row>label{width:74px;flex:0 0 74px;color:#66738c;font-size:12.5px}
+  .row select,.row input[type=number]{
+    flex:1;min-width:0;height:32px;border:1px solid #dbe4f0;border-radius:9px;
+    padding:0 8px;font:13px/1 inherit;background:#fff;color:#243044;outline:none;
+  }
+  .row select:focus,.row input[type=number]:focus{border-color:#2f6feb}
+  .row input[type=range]{flex:1;min-width:0;accent-color:#2f6feb}
+  .unit,.cm{font-size:12px;color:#8a94a6;flex:0 0 auto}
+  .chk{display:flex;align-items:center;gap:7px;margin:7px 0;font-size:12.8px;color:#4a5771;cursor:pointer;user-select:none}
+  .chk input{width:15px;height:15px;accent-color:#2f6feb;margin:0}
+
+  .presets{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:9px}
+  .presets button{
+    border:1px solid #e2e9f4;background:#fff;border-radius:9px;padding:6px 4px;
+    font-size:11.5px;color:#4a5771;cursor:pointer;line-height:1.3;
+  }
+  .presets button:hover{border-color:#9dc0f5;background:#f2f7ff}
+  .presets button.on{border-color:#2f6feb;background:#eef4ff;color:#1c56c4;font-weight:600}
+  .fileBtn{
+    flex:1;border:1px dashed #c9d6e8;background:#fbfdff;border-radius:9px;padding:7px 8px;
+    font-family:inherit;font-size:12px;color:#3f5170;cursor:pointer;
+  }
+  .fileBtn:hover{border-color:#2f6feb;background:#f2f7ff;color:#1c56c4}
+
+  .brickRow{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+  .brickBtn{
+    border:1px solid #e2e9f4;background:#fff;border-radius:9px;padding:6px 3px;
+    display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;
+  }
+  .brickBtn .mini{display:grid;gap:2px}
+  .brickBtn .mini i{display:block;border-radius:2px;opacity:.35}
+  .brickBtn .nm{font-size:11px;color:#4a5771;font-weight:600}
+  .brickBtn .nm em{font-style:normal;font-size:9px;color:#b8791f;background:#fdf2df;border-radius:3px;padding:0 3px;vertical-align:1px;font-weight:700}
+  .brickBtn .cm2{font-size:9.5px;color:#9aa6ba;line-height:1.2}
+  .hint2{margin-top:8px;font-size:11px;color:#98a2b3;line-height:1.45}
+  .brickBtn.on{border-color:#2f6feb;background:#f3f8ff;box-shadow:0 0 0 2px rgba(47,111,235,.10)}
+  .brickBtn.on .mini i{opacity:1}
+
+  #stats .statRow{display:flex;justify-content:space-between;font-size:12.5px;color:#66738c;padding:3px 0}
+  #stats .statRow b{color:#16202f;font-weight:700}
+  .listHead{margin:10px 0 5px;font-size:11.5px;color:#98a2b3;letter-spacing:.5px}
+  .specLine{display:flex;align-items:center;gap:8px;font-size:12.5px;color:#4a5771;padding:3px 0}
+  .specLine i{width:11px;height:11px;border-radius:3px;display:block;flex:0 0 11px;border:1px solid rgba(0,0,0,.08)}
+  .specLine b{margin-left:auto;color:#16202f}
+
+  /* ---------- 右侧 ---------- */
+  #main{flex:1;display:flex;flex-direction:column;min-width:0}
+  #top{
+    height:56px;flex:0 0 56px;display:flex;align-items:center;gap:9px;
+    padding:0 16px;background:#fff;border-bottom:1px solid #e6ecf4;
+  }
+  .seg{display:flex;align-items:center;border:1px solid #e2e9f4;border-radius:10px;overflow:hidden;background:#fff}
+  .seg button{width:30px;height:30px;border:0;background:#fff;cursor:pointer;font-size:15px;color:#4a5771;line-height:1}
+  .seg button:hover{background:#f2f7ff;color:#1c56c4}
+  .seg span{min-width:86px;text-align:center;font-size:11.5px;color:#66738c}
+  .btn{
+    height:32px;padding:0 13px;border:1px solid #e2e9f4;background:#fff;border-radius:10px;
+    font:13px/1 inherit;color:#37455f;cursor:pointer;
+  }
+  .btn:hover{border-color:#9dc0f5;background:#f2f7ff}
+  .btn.primary{background:#2f6feb;border-color:#2f6feb;color:#fff;box-shadow:0 5px 12px rgba(47,111,235,.28)}
+  .btn.primary:hover{background:#2560d4}
+  .grow{flex:1}
+
+  #stage{flex:1;position:relative;min-height:0;overflow:hidden}
+  #cv{display:block;width:100%;height:100%;cursor:grab;touch-action:none}
+  #cv:active{cursor:grabbing}
+
+  #hintBar{
+    position:absolute;left:14px;bottom:12px;font-size:11.5px;color:#93a0b4;
+    background:rgba(255,255,255,.85);border:1px solid #e8eef7;border-radius:8px;
+    padding:5px 10px;pointer-events:none;backdrop-filter:blur(3px);
+  }
+  #selInfo{
+    position:absolute;right:14px;bottom:12px;min-width:210px;max-width:300px;
+    background:rgba(255,255,255,.94);border:1px solid #e2e9f4;border-radius:12px;
+    padding:9px 12px;box-shadow:0 8px 20px rgba(28,44,72,.10);
+    font-size:12px;color:#4a5771;display:none;
+  }
+  #selInfo b{color:#16202f}
+  #selInfo .t{font-weight:700;color:#16202f;font-size:13px;margin-bottom:3px;display:flex;align-items:center;gap:6px}
+  #selInfo .t i{width:11px;height:11px;border-radius:3px;display:block;border:1px solid rgba(0,0,0,.1)}
+  #selInfo .k{color:#8a94a6}
+
+  #toast{
+    position:fixed;left:50%;bottom:34px;transform:translate(-50%,14px);
+    background:rgba(24,34,54,.92);color:#fff;font-size:13px;border-radius:10px;
+    padding:9px 18px;opacity:0;pointer-events:none;transition:.22s;z-index:99;
+  }
+  #toast.show{opacity:1;transform:translate(-50%,0)}
+
+  /* ================= 手机 / 小屏适配 ================= */
+  #btnPanel{display:none}
+  @media (max-width: 820px){
+    html,body{height:100%;-webkit-text-size-adjust:100%}
+    body{font-size:13.5px;overflow:hidden}
+    #app{flex-direction:column-reverse;height:100vh;height:100dvh}
+
+    /* 画布在上面，参数面板在下面，可收起 */
+    #main{flex:0 0 auto}
+    #stage{flex:0 0 auto;height:min(52vw, 34dvh, 340px)}   /* 底板是 2:1，画布别太高，也别太矮 */
+    #side{
+      flex:1 1 auto;width:auto;min-width:0;border-right:0;border-top:1px solid #e6ecf4;
+      padding:10px 12px calc(18px + env(safe-area-inset-bottom));
+      -webkit-overflow-scrolling:touch;
+    }
+    body.panelClosed #side{display:none}
+    body.panelClosed #main{flex:1 1 auto}
+    body.panelClosed #stage{flex:1 1 auto;height:auto}
+
+    #top{height:auto;flex:0 0 auto;flex-wrap:wrap;gap:6px;padding:8px 10px}
+    .seg button{width:34px;height:34px;font-size:18px}
+    .seg span{min-width:68px;font-size:11px;padding:0 2px}
+    .btn{height:34px;padding:0 10px;font-size:12.5px}
+    #top .grow{display:none}
+    #btnPanel{display:inline-flex;align-items:center;gap:5px;
+      border-color:#cfe0fb;background:#eef4ff;color:#1c56c4;font-weight:600}
+
+    #hintBar{display:none}              /* 手机上不放浮层，避免挡住坐标轴，改用一次性提示 */
+    #selInfo{left:8px;right:8px;bottom:8px;min-width:0;max-width:none;font-size:12.5px}
+
+    .brand{padding:0 2px 8px}
+    .brand h1{font-size:14.5px}
+    .brand p{font-size:11px}
+    .logo{width:32px;height:32px;flex:0 0 32px;border-radius:9px;font-size:15px}
+    .card{padding:11px 10px 12px;border-radius:12px;margin-bottom:10px}
+    .card h2{margin-bottom:9px;font-size:12.5px}
+
+    textarea#i-text{font-size:18px;min-height:46px}
+    .chip{min-height:30px;padding:4px 9px;font-size:15px}
+    .row{gap:6px;margin:7px 0}
+    .row>label{width:62px;flex:0 0 62px;font-size:12px}
+    .row select,.row input[type=number]{height:36px;font-size:16px;border-radius:10px}
+    .row input[type=range]{height:26px}
+    .chk{font-size:13px;margin:9px 0;gap:8px}
+    .chk input{width:19px;height:19px}
+    .fileBtn{padding:9px 8px;font-size:12.5px;min-height:36px}
+    .brickBtn{padding:8px 3px}
+    .brickBtn .nm{font-size:12px}
+    .brickBtn .cm2{font-size:10px}
+    .presets button{padding:9px 4px;font-size:12px;min-height:36px}
+    #stats .statRow,.specLine{font-size:13px}
+  }
+  @media (max-width: 400px){
+    .btn{padding:0 7px;font-size:12px}
+    .seg button{width:30px;height:32px;font-size:16px}
+    .seg span{min-width:56px;font-size:10.5px}
+    #btnCopy{display:none}
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <aside id="side">
+    <div class="brand">
+      <div class="logo">◧</div>
+      <div>
+        <h1>积木拼字排版</h1>
+        <p>汉字 / 字母 / 数字 / 符号 → 乐高砖块方案</p>
+      </div>
+    </div>
+
+    <section class="card">
+      <h2>要拼的内容</h2>
+      <textarea id="i-text" rows="2" spellcheck="false">HAPPY 2027</textarea>
+      <div class="chips" id="symRow">
+        <span class="chip" data-s="❤">❤</span>
+        <span class="chip" data-s="★">★</span>
+        <span class="chip" data-s="☺">☺</span>
+        <span class="chip" data-s="⚡">⚡</span>
+        <span class="chip" data-s="▲">▲</span>
+        <span class="chip" data-s="♪">♪</span>
+        <span class="chip" data-s="●">●</span>
+        <span class="chip" data-s="◆">◆</span>
+        <span class="chip" data-s="🐱">🐱</span>
+        <span class="chip" data-s="🐶">🐶</span>
+        <span class="chip" data-s="🌳">🌳</span>
+        <span class="chip" data-s="🏠">🏠</span>
+        <span class="chip" data-s="🌸">🌸</span>
+      </div>
+      <div class="row">
+        <label>字体</label>
+        <select id="i-font">
+          <option value="hei">黑体（粗壮好拼）</option>
+          <option value="song">宋体</option>
+          <option value="kai">楷体</option>
+          <option value="yuan">圆体</option>
+          <option value="mono">等宽（字母数字）</option>
+        </select>
+      </div>
+      <div class="row">
+        <label>数字样式</label>
+        <select id="i-digit">
+          <option value="block" selected>点阵方块（A-Z / 0-9 / 汉字混排）</option>
+          <option value="seg">七段数码管（万年历 8 字）</option>
+          <option value="font">字体字形（汉字 / 任意字符）</option>
+        </select>
+      </div>
+      <div class="row">
+        <label>笔画粗细</label>
+        <select id="i-weight">
+          <option value="thin" selected>细（2 颗粒，像你发的图）</option>
+          <option value="std">标准（随字高自动）</option>
+          <option value="thick">粗（4 颗粒）</option>
+        </select>
+      </div>
+      <div class="row">
+        <label>字高</label>
+        <input id="i-cell" type="number" min="5" max="40" step="1" value="10">
+        <span class="unit">颗粒</span>
+      </div>
+      <label class="chk" style="margin-top:-2px"><input type="checkbox" id="i-cellAuto"> 自动字高（铺满底板）</label>
+      <div class="row" style="margin-top:2px">
+        <label>最小字高</label>
+        <input id="i-min" type="number" min="5" max="40" step="1" value="10">
+        <span class="unit">颗粒</span>
+      </div>
+      <div class="row">
+        <label>字距</label>
+        <input id="i-track" type="number" min="0" max="8" step="1" value="1">
+        <span class="unit">颗粒</span>
+      </div>
+      <div class="row">
+        <label>笔画阈值</label>
+        <input id="i-thr" type="range" min="15" max="85" step="1" value="42">
+        <span class="unit" id="vThr">0.42</span>
+      </div>
+      <label class="chk"><input type="checkbox" id="i-bold" checked> 粗体笔画</label>
+      <label class="chk"><input type="checkbox" id="i-dilate"> 笔画加粗一格（更结实）</label>
+      <div class="row" style="margin-top:8px">
+        <label>排版</label>
+        <select id="i-wrap">
+          <option value="auto" selected>放不下才换行</option>
+          <option value="none">单行（尽量大）</option>
+          <option value="fill">按行数铺满（字更大）</option>
+        </select>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>底板尺寸</h2>
+      <div class="row">
+        <label>宽</label>
+        <input id="i-pw" type="number" min="8" max="320" step="1" value="64">
+        <span class="unit">颗粒</span>
+      </div>
+      <div class="row">
+        <label>高</label>
+        <input id="i-ph" type="number" min="8" max="256" step="1" value="32">
+        <span class="unit">颗粒</span>
+      </div>
+      <div class="row" style="margin-top:-2px">
+        <label>实际尺寸</label>
+        <span class="unit" id="cmSize">51.2 × 25.6 cm · 2 块 32×32 底板</span>
+      </div>
+      <div class="row">
+        <label>拼底板</label>
+        <select id="i-plateN">
+          <option value="1x1">横 1 × 竖 1（1 块 / 25.6×25.6）</option>
+          <option value="2x1" selected>横 2 × 竖 1（2 块 / 51.2×25.6）</option>
+          <option value="3x1">横 3 × 竖 1（3 块 / 76.8×25.6）</option>
+          <option value="4x1">横 4 × 竖 1（4 块 / 102.4×25.6）</option>
+          <option value="1x2">横 1 × 竖 2（2 块 / 25.6×51.2）</option>
+          <option value="2x2">横 2 × 竖 2（4 块 / 51.2×51.2）</option>
+          <option value="3x2">横 3 × 竖 2（6 块 / 76.8×51.2）</option>
+          <option value="4x2">横 4 × 竖 2（8 块 / 102.4×51.2）</option>
+          <option value="1.5x1.5">48×48 底板（38.4×38.4）</option>
+          <option value="custom">自定义（自己在上面填颗粒）</option>
+        </select>
+      </div>
+      <div class="row">
+        <label>导入</label>
+        <button class="fileBtn" id="btnImp">导入底板方案 JSON</button>
+        <input id="i-imp" type="file" accept=".json,application/json" hidden>
+      </div>
+      <div class="hint2">乐高底板 1 颗粒 = 8 mm：32×32 底板边长 25.6 cm。也可以导入「积木底板排版工具」导出的方案 JSON，按你量好的墙面尺寸自动铺板。</div>
+    </section>
+
+    <section class="card">
+      <h2>可用砖型（乐高标准砖）</h2>
+      <div class="brickRow" id="brickRow"></div>
+      <div class="hint2">1 颗粒 = 8 mm，砖高 9.6 mm；2×4 = 1.6×3.2 cm。带「长」的长砖会少几块砖，但跨笔画、拆改难，按需开。</div>
+      <div class="row" style="margin-top:10px">
+        <label>拼法</label>
+        <select id="i-method">
+          <option value="best">自动（尽量少砖）</option>
+          <option value="row">整齐对齐（起点不错位）</option>
+        </select>
+      </div>
+      <label class="chk" style="margin-top:6px"><input type="checkbox" id="i-snap"> 按砖对齐（笔画吸附到砖网格，缺口可归零）</label>
+    </section>
+
+    <section class="card">
+      <h2>显示</h2>
+      <label class="chk"><input type="checkbox" id="i-grid" checked> 颗粒网格</label>
+      <label class="chk"><input type="checkbox" id="i-stud" checked> 乐高凸点（stud，每颗粒一个）</label>
+      <label class="chk"><input type="checkbox" id="i-ghost" checked> 文字底稿（浅蓝目标）</label>
+      <label class="chk"><input type="checkbox" id="i-num"> 砖块编号</label>
+      <label class="chk"><input type="checkbox" id="i-mono"> 单色（只看形状）</label>
+      <div class="row" style="margin-top:4px">
+        <label>配色</label>
+        <select id="i-pal">
+          <option value="photo">照片同款（蓝·绿·黄·玫红·橙）</option>
+          <option value="rainbow">五彩（橙·青·黄·深蓝·紫·绿）</option>
+          <option value="spec">按砖型分色</option>
+        </select>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>用料统计</h2>
+      <div id="stats"></div>
+      <div class="listHead">按规格</div>
+      <div id="list"></div>
+    </section>
+  </aside>
+
+  <main id="main">
+    <div id="top">
+      <div class="seg">
+        <button id="zOut" title="缩小">−</button>
+        <span id="zVal">—</span>
+        <button id="zIn" title="放大">+</button>
+      </div>
+      <button class="btn" id="btnFit">适应窗口</button>
+      <button class="btn" id="btnPanel">☰ 参数</button>
+      <span class="grow"></span>
+      <button class="btn" id="btnCopy">复制清单</button>
+      <button class="btn primary" id="btnPng">导出 PNG</button>
+    </div>
+    <div id="stage">
+      <canvas id="cv"></canvas>
+      <div id="hintBar">滚轮缩放 · 拖动平移 · 点砖块看规格和坐标（0,0 在左下角）</div>
+      <div id="selInfo"></div>
+    </div>
+  </main>
+</div>
+<div id="toast"></div>
+
+<script>
+(function () {
+'use strict';
+
+/* ========================= 常量 ========================= */
+const CM_PER_STUD = 0.8;                 // 1 颗粒 = 0.8 cm（标准积木）
+const FONTS = {
+  hei:  '"Microsoft YaHei","PingFang SC","Noto Sans SC","Source Han Sans SC",sans-serif',
+  song: '"SimSun","Songti SC","Noto Serif SC",serif',
+  kai:  '"KaiTi","STKaiti","Kaiti SC",serif',
+  yuan: '"YouYuan","Yuanti SC","Microsoft YaHei",sans-serif',
+  mono: '"Consolas","Menlo","Courier New",monospace'
+};
+// 乐高标准砖：1 颗粒（stud）= 8 mm，砖高 9.6 mm（3 板高）
+// w/h = 横/纵占颗粒数；name 沿用乐高叫法「列×行」
+const SPECS = {
+  b28: {k:'b28', w:8, h:2, name:'2×8', color:'#3d6fb0', n:16, long:true},
+  b26: {k:'b26', w:6, h:2, name:'2×6', color:'#4574bd', n:12, long:true},
+  b24: {k:'b24', w:4, h:2, name:'2×4', color:'#4a7fc0', n:8},
+  b23: {k:'b23', w:3, h:2, name:'2×3', color:'#5689c9', n:6},
+  b22: {k:'b22', w:2, h:2, name:'2×2', color:'#6597d3', n:4},
+  b18: {k:'b18', w:8, h:1, name:'1×8', color:'#6d9ed8', n:8, long:true},
+  b16: {k:'b16', w:6, h:1, name:'1×6', color:'#7aa9de', n:6, long:true},
+  b14: {k:'b14', w:4, h:1, name:'1×4', color:'#84b0e2', n:4},
+  b13: {k:'b13', w:3, h:1, name:'1×3', color:'#90b9e6', n:3},
+  b12: {k:'b12', w:2, h:1, name:'1×2', color:'#9dc3ec', n:2},
+  b11: {k:'b11', w:1, h:1, name:'1×1', color:'#e08a6b', n:1}
+};
+const SPEC_ORDER = ['b28','b26','b24','b23','b22','b18','b16','b14','b13','b12','b11'];
+const RANK = {b28:0, b26:1, b24:2, b23:3, b22:4, b18:5, b16:6, b14:7, b13:8, b12:9, b11:10};
+
+// 砖的实物尺寸（cm）：与叫法同序，短边 × 长边（2×4 砖 = 1.6×3.2 cm）
+function brickCm(sp) {
+  return fmt2(Math.min(sp.w, sp.h) * CM_PER_STUD) + '×' + fmt2(Math.max(sp.w, sp.h) * CM_PER_STUD) + ' cm';
+}
+const BRICK_H_CM = 0.96;                 // 标准砖高 9.6 mm
+const PALETTE = ['#e07a3f', '#3fa2b4', '#e0b23c', '#33475f', '#7a5aa8', '#3d9970'];
+const PALETTE_PHOTO = ['#3f86c9', '#77b83f', '#ecc12f', '#d8308c', '#ee7b2a'];   // 按 HAPPY 2026 实拍顺序
+
+function brickColor(b) {
+  if (S.mono) return '#7b9dc7';
+  const ch = (M && M.charList && b.cidx) ? M.charList[b.cidx - 1] : '';
+  if (S.pal && S.pal !== 'spec') {
+    if (SYM_COLOR[ch]) return SYM_COLOR[ch];
+    const pal = S.pal === 'photo' ? PALETTE_PHOTO : PALETTE;
+    return pal[(b.cidx ? b.cidx - 1 : 0) % pal.length];
+  }
+  return b.spec.color;
+}
+
+const S = {
+  text: 'HAPPY 2027',
+  font: 'hei', bold: true, digit: 'block', segWeight: 'thin', pal: 'photo',
+  cellH: 10, cellAuto: false, minRows: 10, track: 1, thr: 0.42,
+  dilate: false, wrapMode: 'auto',
+  plateW: 64, plateH: 32,
+  use: {b28:false, b26:false, b24:false, b23:false, b22:true, b18:false, b16:false, b14:false, b13:false, b12:false, b11:false},
+  method: 'best', snap: false,
+  showGrid: true, showGhost: true, showNum: false, mono: false, stud: true,
+  sel: -1
+};
+let M = null;                              // 计算结果
+const V = {q: 12, ox: 60, oy: 60, init: false};
+
+const $ = id => document.getElementById(id);
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const fmt = n => (Math.round(n * 10) / 10).toString();
+const fmt2 = n => (Math.round(n * 100) / 100).toString();
+
+/* ========================= 文字 → 点阵 ========================= */
+const _cache = new Map();
+
+function trimGrid(grid, cols, rows) {
+  let x0 = cols, x1 = -1, y0 = rows, y1 = -1;
+  for (let y = 0; y < rows; y++) {
+    for (let x = 0; x < cols; x++) {
+      if (!grid[y * cols + x]) continue;
+      if (x < x0) x0 = x;
+      if (x > x1) x1 = x;
+      if (y < y0) y0 = y;
+      if (y > y1) y1 = y;
+    }
+  }
+  if (x1 < 0) return {cols: 0, rows: 0, grid: new Uint8Array(0)};
+  const w = x1 - x0 + 1, h = y1 - y0 + 1;
+  const out = new Uint8Array(w * h);
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) out[y * w + x] = grid[(y + y0) * cols + (x + x0)];
+  }
+  return {cols: w, rows: h, grid: out};
+}
+
+// 渲染一行文字 → 颗粒点阵
+function renderLine(text, rows, track) {
+  const key = [text, rows, track, S.font, S.bold ? 1 : 0, S.thr].join('|');
+  if (_cache.has(key)) return _cache.get(key);
+
+  const ss = 6;                              // 每颗粒采样 6×6 像素
+  const px = Math.max(12, rows * ss);
+  const fam = FONTS[S.font] || FONTS.hei;
+  const weight = S.bold ? '700' : '400';
+
+  const probe = document.createElement('canvas').getContext('2d');
+  probe.font = weight + ' ' + px + 'px ' + fam;
+  const chars = Array.from(text || '');
+  const ws = chars.map(c => probe.measureText(c).width);
+  const trackPx = Math.round(track * ss);
+  const padX = Math.round(px * 0.18);
+  const totalW = Math.max(1, Math.ceil(ws.reduce((a, b) => a + b, 0) + trackPx * Math.max(0, chars.length - 1) + padX * 2));
+
+  probe.font = weight + ' ' + px + 'px ' + fam;
+  const mx = probe.measureText('永Hgpq');
+  const asc = Math.ceil(mx.actualBoundingBoxAscent || px * 0.82);
+  const desc = Math.ceil(mx.actualBoundingBoxDescent || px * 0.18);
+  const totalH = Math.max(1, asc + desc + Math.round(px * 0.12));
+
+  const cv = document.createElement('canvas');
+  cv.width = totalW; cv.height = totalH;
+  const g = cv.getContext('2d', {willReadFrequently: true});
+  g.font = weight + ' ' + px + 'px ' + fam;
+  g.textBaseline = 'alphabetic';
+  g.fillStyle = '#000';
+  let x = padX;
+  const baseY = asc + Math.round(px * 0.04);
+  for (let i = 0; i < chars.length; i++) {
+    g.fillText(chars[i], x, baseY);
+    x += ws[i] + trackPx;
+  }
+
+  const img = g.getImageData(0, 0, totalW, totalH).data;
+  const cols = Math.ceil(totalW / ss), rw = Math.ceil(totalH / ss);
+  const grid = new Uint8Array(cols * rw);
+  for (let y = 0; y < rw; y++) {
+    for (let xx = 0; xx < cols; xx++) {
+      let sum = 0, n = 0;
+      for (let j = 0; j < ss; j++) {
+        const py = y * ss + j;
+        if (py >= totalH) break;
+        for (let i = 0; i < ss; i++) {
+          const pxx = xx * ss + i;
+          if (pxx >= totalW) continue;
+          sum += img[(py * totalW + pxx) * 4 + 3];
+          n++;
+        }
+      }
+      grid[y * cols + xx] = (n && sum / n / 255 >= S.thr) ? 1 : 0;
+    }
+  }
+  const out = trimGrid(grid, cols, rw);
+  _cache.set(key, out);
+  return out;
+}
+
+// 估算字符宽度（颗粒），用于分行，避免逐字渲染
+function estW(ch, rows) {
+  if (S.digit === 'seg') {
+    if (ch === ' ') return rows * 0.26;
+    if (ch === '.' || ch === ':') return rows * 0.2;
+    return rows * 0.58;
+  }
+  if (/[\u3400-\u9fff\uf900-\ufaff]/.test(ch)) return rows * 1.0;
+  if (/[\u3000-\u303f\uff00-\uffef]/.test(ch)) return rows * 1.0;
+  if (ch === ' ') return rows * 0.36;
+  if (/[0-9]/.test(ch)) return rows * 0.58;
+  if (/[A-Z]/.test(ch)) return rows * 0.7;
+  if (/[a-z]/.test(ch)) return rows * 0.56;
+  return rows * 0.56;
+}
+
+/* ========================= 七段数码管数字（万年历 8 字） ========================= */
+const SEG_MAP = {
+  '0': 'abcdef', '1': 'bc', '2': 'abged', '3': 'abgcd', '4': 'fgbc',
+  '5': 'afgcd', '6': 'afgedc', '7': 'abc', '8': 'abcdefg', '9': 'abcdfg'
+};
+const SEG_OK = new Set(['0','1','2','3','4','5','6','7','8','9',':', '-', '.', ' ']);
+
+/* 点阵方块字：3 个点宽 × 5 个点高，每个点 = 2×2 颗粒（正好一块 2×2）
+   所以整字是 6 颗粒宽 × 10 颗粒高，只用 2×2 也能一块不差地铺满 */
+const BLOCK_FONT = {
+  'A': ['010','101','111','101','101'],
+  'B': ['110','101','110','101','110'],
+  'C': ['111','100','100','100','111'],
+  'D': ['110','101','101','101','110'],
+  'E': ['111','100','111','100','111'],
+  'F': ['111','100','111','100','100'],
+  'G': ['111','100','101','101','111'],
+  'H': ['101','101','111','101','101'],
+  'I': ['111','010','010','010','111'],
+  'J': ['001','001','001','101','111'],
+  'K': ['101','101','110','101','101'],
+  'L': ['100','100','100','100','111'],
+  'M': ['101','111','111','101','101'],
+  'N': ['110','101','101','101','101'],
+  'O': ['111','101','101','101','111'],
+  'P': ['111','101','111','100','100'],
+  'Q': ['111','101','101','111','001'],
+  'R': ['111','101','111','110','101'],
+  'S': ['111','100','111','001','111'],
+  'T': ['111','010','010','010','010'],
+  'U': ['101','101','101','101','111'],
+  'V': ['101','101','101','101','010'],
+  'W': ['101','101','111','111','101'],
+  'X': ['101','101','010','101','101'],
+  'Y': ['101','111','010','010','010'],
+  'Z': ['111','001','010','100','111'],
+  '0': ['111','101','101','101','111'],
+  '1': ['010','110','010','010','111'],
+  '2': ['111','001','111','100','111'],
+  '3': ['111','001','111','001','111'],
+  '4': ['101','101','111','001','001'],
+  '5': ['111','100','111','001','111'],
+  '6': ['111','100','111','101','111'],
+  '7': ['111','001','001','001','001'],
+  '8': ['111','101','111','101','111'],
+  '9': ['111','101','111','001','111'],
+  ' ': ['000','000','000','000','000'],
+  ':': ['000','010','000','010','000'],
+  '.': ['000','000','000','000','010'],
+  '-': ['000','000','111','000','000'],
+  '!': ['010','010','010','000','010'],
+  '?': ['111','001','011','000','010'],
+  /* 图案：每个点同样是 2×2 颗粒，所以只会更大不会变形 */
+  '♥': ['11011','11111','11111','01110','00100'],
+  '★': ['00100','11111','11111','01110','01010'],
+  '☺': ['01110','10101','10001','11011','01110'],
+  '●': ['01110','11111','11111','11111','01110'],
+  '◆': ['00100','01110','11111','01110','00100'],
+  '▲': ['00100','01110','01110','11111','11111'],
+  /* 造型图库：一格仍然是 2×2，不会拼也能照着摆 */
+  '🐱': ['01100110','01100110','11111111','10011001','11111111','11100111','01111110'],
+  '🐶': ['11000011','11111111','11111111','10011001','11111111','11100111','01111110'],
+  '🌳': ['00100','01110','11111','11111','11111','01110','00100','00100'],
+  '🏠': ['001100','011110','111111','111111','110011','110011'],
+  '🌸': ['01110','11111','11011','11111','01110']
+};
+
+// 图案的默认颜色（单色 / 按砖型分色时不生效）
+const SYM_COLOR = {
+  '♥': '#c9312b', '★': '#e8b32e', '☺': '#f0b429',
+  '●': '#3f86c9', '◆': '#7a5aa8', '▲': '#3d9970',
+  '🐱': '#e0913c', '🐶': '#a97b4e', '🌳': '#3d9970', '🏠': '#b5543f', '🌸': '#d8308c'
+};
+
+// 单个方块字：s 为放大倍数（点 = 2s×2s 颗粒）
+function blockGlyph(ch, s) {
+  const def = BLOCK_FONT[ch];
+  if (!def) return null;
+  const bw = 2 * s, bh = 2 * s;
+  let nb = 1;
+  for (const line of def) if (line.length > nb) nb = line.length;
+  const nrow = def.length;
+  const cols = nb * bw, rows = nrow * bh;
+  const grid = new Uint8Array(cols * rows);
+  for (let r = 0; r < nrow; r++) {
+    const line = def[r] || '';
+    for (let c = 0; c < nb; c++) {
+      if (line[c] !== '1') continue;
+      for (let y = r * bh; y < (r + 1) * bh; y++) {
+        for (let x = c * bw; x < (c + 1) * bw; x++) grid[y * cols + x] = 1;
+      }
+    }
+  }
+  return {cols: cols, rows: rows, grid: grid};
+}
+
+// 段厚 t（偶数，对齐 2 格砖）与字宽 W
+function segMetrics(H) {
+  let t;
+  if (S.segWeight === 'thin') t = 2;
+  else if (S.segWeight === 'thick') t = 4;
+  else { t = Math.max(2, Math.round(H * 0.13)); t = Math.round(t / 2) * 2; }
+  t = Math.min(t, Math.max(2, Math.floor((H - 4) / 2)));
+  if (t % 2) t -= 1;
+  t = Math.max(2, t);
+  const ratio = 0.58;
+  let W = S.segWeight === 'thin' ? Math.round(H * 0.6) : Math.round(H * ratio);
+  W = Math.max(t + 2, W);
+  if (W % 2) W += 1;
+  return {t: t, W: W};
+}
+
+function segDigit(ch, H) {
+  const mt = segMetrics(H), t = mt.t, W = mt.W;
+  const mid = Math.floor((H - t) / 2);
+  const mk = cols => ({cols: cols, rows: H, grid: new Uint8Array(cols * H)});
+  const box = (o, x0, x1, y0, y1) => {
+    for (let y = Math.max(0, y0); y < Math.min(H, y1); y++) {
+      for (let x = Math.max(0, x0); x < Math.min(o.cols, x1); x++) o.grid[y * o.cols + x] = 1;
+    }
+  };
+  if (ch === ' ') return mk(Math.max(2, Math.round(H * 0.26)));
+  if (ch === ':') {
+    const w = Math.max(2, t), o = mk(w);
+    box(o, 0, w, Math.round(H * 0.20), Math.round(H * 0.20) + t);
+    box(o, 0, w, Math.round(H * 0.62), Math.round(H * 0.62) + t);
+    return o;
+  }
+  if (ch === '.') { const o = mk(t); box(o, 0, t, H - t, H); return o; }
+  if (ch === '-') { const o = mk(W); box(o, 0, W, mid, mid + t); return o; }
+  const segs = SEG_MAP[ch];
+  if (!segs) return null;
+  const o = mk(W);
+  const R = {
+    a: [0, W, 0, t],
+    g: [0, W, mid, mid + t],
+    d: [0, W, H - t, H],
+    f: [0, t, 0, mid],
+    b: [W - t, W, 0, mid],
+    e: [0, t, mid + t, H],
+    c: [W - t, W, mid + t, H]
+  };
+  for (let i = 0; i < segs.length; i++) {
+    const r = R[segs[i]];
+    box(o, r[0], r[1], r[2], r[3]);
+  }
+  return o;
+}
+
+// 一行数字 → 点阵（字与字之间自动留缝）
+function segLine(text, H, track) {
+  const chars = Array.from(text || '');
+  if (!chars.length) return {cols: 0, rows: H, grid: new Uint8Array(0)};
+  const parts = [];
+  for (const ch of chars) {
+    const d = segDigit(ch, H);
+    if (!d) return null;
+    parts.push(d);
+  }
+  const gap = Math.max(2, Math.round(H * 0.18) + (track || 0));
+  let cols = 0;
+  parts.forEach((p, i) => { cols += p.cols + (i ? gap : 0); });
+  const grid = new Uint8Array(cols * H);
+  const spans = [];
+  let x0 = 0;
+  for (const p of parts) {
+    spans.push([x0, x0 + p.cols]);
+    for (let y = 0; y < H; y++) {
+      for (let x = 0; x < p.cols; x++) {
+        if (p.grid[y * p.cols + x]) grid[y * cols + x0 + x] = 1;
+      }
+    }
+    x0 += p.cols + gap;
+  }
+  return {cols: cols, rows: H, grid: grid, spans: spans};
+}
+
+function splitText(text, rows, maxW) {
+  const chars = Array.from(text || '');
+  if (!chars.length) return [''];
+  const limit = maxW - 1;
+  const lines = [];
+  let cur = [], w = 0;
+  for (const ch of chars) {
+    const cw = estW(ch, rows);
+    if (cur.length && w + S.track + cw > limit) {
+      lines.push(cur.join(''));
+      cur = []; w = 0;
+    }
+    w += (cur.length ? S.track : 0) + cw;
+    cur.push(ch);
+  }
+  if (cur.length) lines.push(cur.join(''));
+  return lines;
+}
+
+function dilateGrid(grid, W, H) {
+  const src = grid.slice();
+  for (let y = 0; y < H; y++) {
+    for (let x = 0; x < W; x++) {
+      if (!src[y * W + x]) continue;
+      if (x > 0) grid[y * W + x - 1] = 1;
+      if (x < W - 1) grid[y * W + x + 1] = 1;
+      if (y > 0) grid[(y - 1) * W + x] = 1;
+      if (y < H - 1) grid[(y + 1) * W + x] = 1;
+    }
+  }
+}
+
+// 单个字符的宽度系数（单位：×字高）
+function charK(ch) {
+  if (S.digit === 'seg') return ch === ' ' ? 0.26 : 0.76;
+  if (/[\u3400-\u9fff\uf900-\ufaff]/.test(ch)) return 0.99;
+  if (/[A-Z]/.test(ch)) return 0.70;
+  if (/[a-z]/.test(ch)) return 0.58;
+  if (/[0-9]/.test(ch)) return 0.62;
+  if (ch === ' ') return 0.34;
+  return 0.92;
+}
+
+// 把字符均分成 k 行（尽量平均，不拆乱顺序）
+function groupChars(chars, k) {
+  const n = chars.length;
+  if (!n) return [''];
+  k = clamp(k, 1, n);
+  const out = [];
+  let start = 0;
+  for (let i = 0; i < k; i++) {
+    const take = Math.ceil((n - start) / (k - i));
+    out.push(chars.slice(start, start + take).join(''));
+    start += take;
+  }
+  return out;
+}
+
+// 估算这些行在板上能放多大字高（物理上限，后面还会真渲染验证）
+function estimateRows(groups, W, H, track) {
+  let rowsMax = 1e9;
+  for (const g of groups) {
+    const chars = Array.from(g);
+    if (!chars.length) continue;
+    let k = 0;
+    for (const ch of chars) k += charK(ch);
+    const avail = W * (S.digit === 'seg' ? 0.98 : 0.86) - track * Math.max(0, chars.length - 1);
+    rowsMax = Math.min(rowsMax, avail / Math.max(0.2, k));
+  }
+  const K = Math.max(1, groups.length);
+  const rowsH = (H * 0.9) / (K + 0.16 * (K - 1));
+  return Math.floor(Math.min(rowsMax, rowsH));
+}
+
+// 把文字排版到底板上
+function buildMatrix() {
+  const W = S.plateW, H = S.plateH;
+  const seg = S.digit === 'seg';
+  const rawChars = Array.from(S.text || '');
+  const dropped = [];
+  const chars = seg ? rawChars.filter(ch => {
+    if (SEG_OK.has(ch)) return true;
+    dropped.push(ch);
+    return false;
+  }) : rawChars;
+  if (!chars.length) {
+    return {err: seg ? '数码管样式只认 0-9 和冒号、减号、小数点、空格；要拼汉字、字母请把「数字样式」切到「字体字形」' : '还没有要拼的内容'};
+  }
+  if (seg && !chars.join('').trim()) {
+    return {err: '数码管样式下全是空格，没有可排的字符'};
+  }
+  if (S.digit === 'block') {
+    const s = (!S.cellAuto && (S.cellH || 10) >= 20) ? 2 : 1;   // 字高填 20 就放大一倍（点变 4×4）
+    const baseRows = 10 * s;
+    const kk = snapK();                                        // 只用 2×2 时 kk=2，汉字自动吸附到 2 格
+    const gcache = new Map();
+    const glyphOf = (ch) => {
+      if (gcache.has(ch)) return gcache.get(ch);
+      let g = null;
+      if (BLOCK_FONT[ch]) g = blockGlyph(ch, s);
+      else {
+        const raw = renderLine(ch, baseRows, 0);
+        g = (raw && raw.cols) ? (kk >= 2 ? snapGlyph(raw, kk) : raw) : null;
+      }
+      gcache.set(ch, g);
+      return g;
+    };
+    // emoji / 变体写法统一成方块字里有的那一个（❤️ → ♥、⭐ → ★）
+    const normCh = (ch) => {
+      if (ch === '\uFE0F' || ch === '\uFE0E' || ch === '\u200D') return '';
+      if ('❤♥♡💖💗💓💕💞💘'.indexOf(ch) >= 0) return '♥';
+      if ('★☆⭐'.indexOf(ch) >= 0) return '★';
+      if ('☺☻😊😄😁'.indexOf(ch) >= 0) return '☺';
+      if ('🐱🐈猫'.indexOf(ch) >= 0) return '🐱';
+      if ('🐶🐕狗'.indexOf(ch) >= 0) return '🐶';
+      if ('🌳🌲树'.indexOf(ch) >= 0) return '🌳';
+      if ('🏠🏡房'.indexOf(ch) >= 0) return '🏠';
+      if ('🌸🌺花'.indexOf(ch) >= 0) return '🌸';
+      return ch.toUpperCase();
+    };
+
+    const items = [], dropB = [];
+    for (const raw0 of rawChars) {
+      const ch = normCh(raw0);
+      if (ch === '') continue;
+      if (ch === ' ' || ch === '\t') { items.push({sp: true, w: 0}); continue; }
+      const g = glyphOf(ch);
+      if (!g) { dropB.push(raw0); continue; }
+      items.push({g: g, w: g.cols, ch: ch});
+    }
+    while (items.length && items[0].sp) items.shift();
+    while (items.length && items[items.length - 1].sp) items.pop();
+    if (!items.length) return {err: '还没有要拼的内容'};
+
+    const lines = [];
+    let cur = [], cw = 0;
+    for (const it of items) {
+      const add = (cur.length ? 1 : 0) + it.w;
+      if (cur.length && cw + add > W - 1) { lines.push(cur); cur = [it]; cw = it.w; continue; }
+      cw += add; cur.push(it);
+    }
+    if (cur.length) lines.push(cur);
+
+    const vgap = 2 * s;
+    let totalH = 0;
+    const lineH = lines.map(l => {
+      let h = 0;
+      for (const it of l) if (it.g && it.g.rows > h) h = it.g.rows;
+      totalH += h;
+      return h;
+    });
+    totalH += vgap * (lines.length - 1);
+    if (totalH > H - 1) {
+      return {err: '放不下：' + lines.length + ' 行共 ' + totalH + ' 颗粒高，板高只有 ' + H + ' 颗粒 —— 把字高调小或换更高的板'};
+    }
+
+    const grid = new Uint8Array(W * H);
+    const charMap = new Uint16Array(W * H);
+    const charList = [];
+    let cy = Math.floor((H - totalH) / 2);
+    let ci = 0, maxW2 = 0;
+    for (let li = 0; li < lines.length; li++) {
+      const line = lines[li], lh = lineH[li];
+      let sum = 0;
+      for (const it of line) sum += it.w;
+      let gap = 2 * s;
+      if (line.length > 1 && sum + (line.length - 1) * gap > W - 1) gap = 1;
+      const lineW = sum + (line.length - 1) * gap;
+      if (lineW > W - 1) return {err: '一行放不下：需要 ' + lineW + ' 颗粒宽，板只有 ' + W + ' 颗粒'};
+      let x = Math.floor((W - lineW) / 2);
+      for (const it of line) {
+        if (it.g) {
+          ci++;
+          charList.push(it.ch);
+          const oy = cy + (lh - it.g.rows);            // 同一行底部对齐
+          for (let y = 0; y < it.g.rows; y++) {
+            for (let xx = 0; xx < it.g.cols; xx++) {
+              if (!it.g.grid[y * it.g.cols + xx]) continue;
+              const gx = x + xx, gy = oy + y;
+              if (gx < 0 || gx >= W || gy < 0 || gy >= H) continue;
+              grid[gy * W + gx] = 1;
+              charMap[gy * W + gx] = ci;
+            }
+          }
+        }
+        x += it.w + gap;
+      }
+      if (lineW > maxW2) maxW2 = lineW;
+      cy += lh + vgap;
+    }
+    if (S.dilate) dilateGrid(grid, W, H);
+    return {W, H, grid, charMap, charList: charList, rowsUsed: baseRows, lineCount: lines.length, textW: maxW2, textH: totalH, droppedChars: dropB};
+  }
+
+  let groups = null, rows = 0;
+
+  if (S.cellAuto) {
+    if (S.wrapMode === 'fill') {
+      let best = null;
+      const kmax = Math.min(4, Math.max(1, chars.length));
+      for (let k = 1; k <= kmax; k++) {
+        const gs = groupChars(chars, k);
+        const r = estimateRows(gs, W, H, S.track);
+        if (r >= 5 && (!best || r > best.rows)) best = {gs, rows: r};
+      }
+      if (best) { groups = best.gs; rows = best.rows; }
+    } else if (S.wrapMode === 'none') {
+      groups = [chars.join('')];
+    }
+    if (!groups) {
+      const one = [chars.join('')];
+      const guess = estimateRows(one, W, H, S.track);
+      groups = splitText(chars.join(''), guess, W);
+      rows = estimateRows(groups, W, H, S.track);
+    }
+  } else {
+    rows = clamp(S.cellH, 5, Math.min(40, H));
+    groups = splitText(chars.join(''), rows, W);
+  }
+
+  const fixed = !S.cellAuto;
+  const evenIf = v => (seg && v % 2 ? v + 1 : v);
+  const minR = clamp(S.minRows || 5, 5, Math.min(40, H));
+  let top = clamp(rows || 5, 5, Math.min(40, H));
+  if (seg) {
+    if (top % 2) top -= 1;                      // 数码管按偶数格对齐，2 格厚的段才齐
+    top = Math.max(6, top);
+  }
+  if (!fixed) top = Math.max(top, evenIf(minR)); // 自动字高不低于「最小字高」
+  const lo = fixed ? top : Math.max(seg ? 6 : 5, evenIf(minR));
+  const step = seg ? 2 : 1;
+  for (let r = top; r >= lo; r -= step) {
+    const mats = [];
+    let ok = true, maxW = 0;
+    for (const g of groups) {
+      const m = seg ? segLine(g, r, S.track) : renderLine(g, r, S.track);
+      if (!m || !m.cols) { ok = false; break; }
+      if (m.cols > W - 1) { ok = false; break; }
+      mats.push(m);
+      if (m.cols > maxW) maxW = m.cols;
+    }
+    if (!ok || !mats.length) continue;
+    const gap = Math.max(1, Math.round(r * 0.16));
+    const totalH = mats.reduce((a, m) => a + m.rows, 0) + gap * (mats.length - 1);
+    if (totalH > H - 1) continue;
+
+    const grid = new Uint8Array(W * H);
+    const charMap = new Uint16Array(W * H);       // 每格属于第几个字（1 起）
+    const ox = Math.floor((W - maxW) / 2);
+    let cy = Math.floor((H - totalH) / 2);
+    let ci = 0;
+    for (let mi = 0; mi < mats.length; mi++) {
+      const m = mats[mi];
+      const mx = ox + Math.floor((maxW - m.cols) / 2);
+      for (let y = 0; y < m.rows; y++) {
+        for (let x = 0; x < m.cols; x++) {
+          if (m.grid[y * m.cols + x]) grid[(cy + y) * W + mx + x] = 1;
+        }
+      }
+      const spans = m.spans || approxSpans(groups[mi], r, m.cols);
+      for (let k = 0; k < spans.length; k++) {
+        const s0 = Math.max(0, spans[k][0]), s1 = Math.min(m.cols, spans[k][1]);
+        for (let y = 0; y < m.rows; y++) {
+          const base = (cy + y) * W + mx;
+          for (let x = s0; x < s1; x++) charMap[base + x] = ci + k + 1;
+        }
+      }
+      ci += spans.length;
+      cy += m.rows + gap;
+    }
+    if (S.dilate) dilateGrid(grid, W, H);
+    return {W, H, grid, charMap, rowsUsed: r, lineCount: mats.length, textW: maxW, textH: totalH, droppedChars: dropped};
+  }
+  return null;
+}
+
+// 字体模式下按估算字宽把一行切成每个字的横向范围
+function approxSpans(text, rows, cols) {
+  const chars = Array.from(text || '');
+  if (!chars.length) return [];
+  const ws = chars.map(ch => estW(ch, rows));
+  const sum = ws.reduce((a, b) => a + b, 0) || 1;
+  const out = [];
+  let x = 0;
+  for (let i = 0; i < chars.length; i++) {
+    const w = ws[i] / sum * cols;
+    out.push([Math.round(x), Math.round(x + w)]);
+    x += w;
+  }
+  return out;
+}
+
+/* ========================= 点阵 → 砖块 ========================= */
+function buildCfgs() {
+  const out = [];
+  for (const k of SPEC_ORDER) {
+    if (!S.use[k]) continue;
+    const sp = SPECS[k];
+    out.push({spec: sp, w: sp.w, h: sp.h, rot: false});
+    if (sp.w !== sp.h) out.push({spec: sp, w: sp.h, h: sp.w, rot: true});
+  }
+  out.sort((a, b) => (RANK[a.spec.k] - RANK[b.spec.k]) || ((a.rot ? 1 : 0) - (b.rot ? 1 : 0)));
+  return out;
+}
+
+// 所选砖型的公共栅格：只选 2×2/2×4 时是 2，含 1×n 时退化成 1
+function gcd(a, b) { while (b) { const t = a % b; a = b; b = t; } return a; }
+function snapK() {
+  let g = 0;
+  for (const k of SPEC_ORDER) {
+    if (!S.use[k]) continue;
+    g = gcd(g, SPECS[k].w);
+    g = gcd(g, SPECS[k].h);
+  }
+  return g || 1;
+}
+// 把点阵吸附到 k×k 砖网格：一个 k×k 块里过半是笔画就整块点亮
+function snapGrid(grid, W, H, k) {
+  if (k < 2) return grid;
+  const out = new Uint8Array(W * H);
+  for (let by = 0; by < H; by += k) {
+    for (let bx = 0; bx < W; bx += k) {
+      let n = 0;
+      for (let j = 0; j < k; j++) {
+        for (let i = 0; i < k; i++) {
+          const x = bx + i, y = by + j;
+          if (x < W && y < H && grid[y * W + x]) n++;
+        }
+      }
+      if (n * 2 < k * k) continue;
+      for (let j = 0; j < k; j++) {
+        for (let i = 0; i < k; i++) {
+          const x = bx + i, y = by + j;
+          if (x < W && y < H) out[y * W + x] = 1;
+        }
+      }
+    }
+  }
+  return out;
+}
+
+// 单个字形吸附到 k×k 砖网格（方块字模式下汉字用它，保证 2×2 能铺满）
+function snapGlyph(g, k) {
+  if (k < 2) return g;
+  const cols = Math.ceil(g.cols / k) * k, rows = Math.ceil(g.rows / k) * k;
+  const out = new Uint8Array(cols * rows);
+  for (let by = 0; by < rows; by += k) {
+    for (let bx = 0; bx < cols; bx += k) {
+      let n = 0;
+      for (let j = 0; j < k; j++) {
+        for (let i = 0; i < k; i++) {
+          const x = bx + i, y = by + j;
+          if (x < g.cols && y < g.rows && g.grid[y * g.cols + x]) n++;
+        }
+      }
+      if (n * 2 < k * k) continue;
+      for (let j = 0; j < k; j++) {
+        for (let i = 0; i < k; i++) {
+          const x = bx + i, y = by + j;
+          if (x < cols && y < rows) out[y * cols + x] = 1;
+        }
+      }
+    }
+  }
+  return {cols: cols, rows: rows, grid: out};
+}
+
+// 只用「你勾选的砖型」铺，绝不用没勾的砖顶位；铺不了的格子记为缺口
+function packGrid(W, H, grid, cfgs, offX, offY) {
+  const occ = new Uint8Array(W * H);
+  const bricks = [];
+  for (let y0 = 0; y0 < H; y0++) {
+    const y = (y0 + offY) % H;
+    for (let k = 0; k < W; k++) {
+      const x = (k + offX) % W;
+      const i = y * W + x;
+      if (!grid[i] || occ[i]) continue;
+      let put = null;
+      for (const c of cfgs) {
+        const w = c.w, h = c.h;
+        if (x + w > W || y + h > H) continue;
+        let ok = true;
+        for (let j = 0; j < h && ok; j++) {
+          for (let i2 = 0; i2 < w; i2++) {
+            const id = (y + j) * W + (x + i2);
+            if (!grid[id] || occ[id]) { ok = false; break; }
+          }
+        }
+        if (ok) { put = {x, y, w, h, spec: c.spec, rot: c.rot}; break; }
+      }
+      if (!put) continue;                      // 留缺口，不再偷偷塞 1×1
+      for (let j = 0; j < put.h; j++) {
+        for (let i2 = 0; i2 < put.w; i2++) occ[(y + j) * W + (x + i2)] = 1;
+      }
+      bricks.push(put);
+    }
+  }
+  let gaps = 0;
+  for (let i = 0; i < W * H; i++) if (grid[i] && !occ[i]) gaps++;
+  return {bricks: bricks, occ: occ, gaps: gaps};
+}
+
+function penCount(grid) {
+  let n = 0;
+  for (let i = 0; i < grid.length; i++) if (grid[i]) n++;
+  return n;
+}
+
+function bestPack(W, H, grid) {
+  const cfgs = buildCfgs();
+  if (!cfgs.length) return {bricks: [], occ: new Uint8Array(W * H), gaps: penCount(grid)};
+  let best = null, bestScore = Infinity;
+  const tryAt = (ox, oy) => {
+    const r = packGrid(W, H, grid, cfgs, ox, oy);
+    let single = 0;
+    for (const b of r.bricks) if (b.w === 1 && b.h === 1) single++;
+    const score = r.gaps * 1000000 + r.bricks.length * 1000 + single;
+    if (score < bestScore) { bestScore = score; best = r; }
+  };
+  const xs = S.method === 'best' ? [0, 1, 2, 3] : [0];
+  for (const ox of xs) tryAt(ox, 0);
+  // 还有缺口时，再试整体错开半格（偶数砖靠这个常常能对齐）
+  if (best && best.gaps > 0 && S.method === 'best') {
+    for (const ox of xs) tryAt(ox, 1);
+  }
+  return best;
+}
+
+function computeStats() {
+  const by = {};
+  SPEC_ORDER.forEach(k => by[k] = 0);
+  let cover = 0;
+  for (const b of M.bricks) { by[b.spec.k]++; cover += b.w * b.h; }
+  const cells = M.W * M.H;
+  const gaps = M.gaps || 0;
+  const pen = cover + gaps;                  // 笔画占的颗粒总数
+  return {by, total: M.bricks.length, cover, cells, gaps, pen,
+          ratio: cells ? cover / cells : 0, fill: pen ? cover / pen : 0};
+}
+
+/* ========================= 构建 ========================= */
+function rebuild() {
+  const mat = buildMatrix();
+  if (!mat || mat.err) {
+    M = null;
+    $('stats').innerHTML = '<div class="statRow"><span>状态</span><b>放不下</b></div>' +
+      (mat && mat.err ? '<div class="hint2">' + mat.err + '</div>' : '');
+    $('list').innerHTML = '';
+    draw();
+    toast(mat && mat.err ? mat.err : '字太多或底板太小，放不下 —— 试试把「最小字高」调小、加大底板，或换成横向铺设');
+    return;
+  }
+  M = mat;
+  if (S.snap) M.grid = snapGrid(M.grid, M.W, M.H, snapK());
+  const pk = bestPack(M.W, M.H, M.grid);
+  M.bricks = pk.bricks;
+  M.occ = pk.occ;
+  M.gaps = pk.gaps;
+  if (M.charMap) {
+    for (const b of M.bricks) {
+      const cx = b.x + (b.w >> 1), cyy = b.y + (b.h >> 1);
+      b.cidx = M.charMap[cyy * M.W + cx] || 0;
+    }
+  }
+  M.stats = computeStats();
+  S.sel = -1;
+  if (S.cellAuto || S.digit === 'block') $('i-cell').value = M.rowsUsed;
+  renderStats();
+  draw();
+  updateZoomLabel();
+}
+
+function renderStats() {
+  if (!M || !M.stats) return;
+  const st = M.stats;
+  const singles = st.by.b11 || 0;
+  $('stats').innerHTML =
+    '<div class="statRow"><span>总砖数</span><b>' + st.total + ' 块</b></div>' +
+    '<div class="statRow"><span>笔画铺满</span><b' + (st.gaps ? ' style="color:#c4674a"' : '') + '>' +
+      (st.pen ? (st.fill * 100).toFixed(1) : '0.0') + '%（' + st.cover + ' / ' + st.pen + ' 颗粒）</b></div>' +
+    (st.gaps ? '<div class="statRow"><span>缺口格</span><b style="color:#c4674a">' + st.gaps + ' 格</b></div>' : '') +
+    '<div class="statRow"><span>占整板</span><b>' + (st.ratio * 100).toFixed(1) + '%</b></div>' +
+    '<div class="statRow"><span>字高</span><b>' + M.rowsUsed + ' 颗粒（' + fmt2(M.rowsUsed * CM_PER_STUD) + ' cm）</b></div>' +
+    (S.digit === 'seg' ? '<div class="statRow"><span>数字样式</span><b>七段数码管</b></div>' : '') +
+    (S.digit === 'block' ? '<div class="statRow"><span>数字样式</span><b>点阵方块（' +
+      Math.round(M.rowsUsed * 0.6) + '×' + M.rowsUsed + ' 颗粒/字，全 2×2）</b></div>' : '') +
+    (singles ? '<div class="statRow"><span>1×1 小砖</span><b style="color:#c4674a">' + singles + ' 块</b></div>' : '') +
+    (M.droppedChars && M.droppedChars.length
+      ? '<div class="hint2" style="color:#b8791f;margin-top:4px">' +
+        (S.digit === 'seg' ? '数码管样式只排数字，' : '方块字只排 A-Z / 0-9，') +
+        '已忽略：' + Array.from(new Set(M.droppedChars)).join(' ') + '</div>' : '') +
+    (st.gaps ? '<div class="hint2" style="color:#b8791f;margin-top:4px">红色 ✕ 格铺不满：所选砖型盖不住这些笔画（1 格宽的笔画最小只能放 1×1）。勾上 1×1 / 1×2 / 1×4，或勾「按砖对齐」把笔画吸附到砖网格，缺口就能归零。</div>' : '');
+
+  let html = '';
+  for (const k of SPEC_ORDER) {
+    const n = st.by[k];
+    if (!n) continue;
+    const sp = SPECS[k];
+    html += '<div class="specLine"><i style="background:' + sp.color + '"></i>' + sp.name + ' 砖' +
+      '<span style="color:#9aa6ba;font-size:11px;margin-left:5px">' + brickCm(sp) + '</span>' +
+      '<b>' + n + ' 块</b></div>';
+  }
+  $('list').innerHTML = html || '<div class="specLine" style="color:#98a2b3">—</div>';
+}
+
+/* ========================= 视图 ========================= */
+function fitView() {
+  const c = $('cv');
+  const w = c.clientWidth || 900, h = c.clientHeight || 600;
+  if (!M) { V.q = 12; V.ox = 40; V.oy = 40; V.init = true; return; }
+  // 小屏（手机）少留白，让底板尽量铺满，但给坐标轴和标注留出位置
+  const padX = w < 700 ? 24 : 64, padY = h < 520 ? (w < 700 ? 30 : 24) : 64;
+  V.q = Math.max(1.4, Math.min((w - padX * 2) / M.W, (h - padY * 2) / M.H));
+  V.ox = (w - M.W * V.q) / 2;
+  V.oy = (h - M.H * V.q) / 2;
+  V.init = true;
+}
+function updateZoomLabel() {
+  $('zVal').textContent = V.q.toFixed(1) + ' px/颗粒';
+}
+
+function rr(g, x, y, w, h, r) {
+  r = Math.max(0, Math.min(r, Math.min(w, h) / 2));
+  g.beginPath();
+  if (g.roundRect) { g.roundRect(x, y, w, h, r); return; }
+  g.moveTo(x + r, y);
+  g.lineTo(x + w - r, y); g.quadraticCurveTo(x + w, y, x + w, y + r);
+  g.lineTo(x + w, y + h - r); g.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+  g.lineTo(x + r, y + h); g.quadraticCurveTo(x, y + h, x, y + h - r);
+  g.lineTo(x, y + r); g.quadraticCurveTo(x, y, x + r, y);
+  g.closePath();
+}
+
+// 画底板（主视图与导出共用）
+function drawBoard(g, q, ox, oy, opt) {
+  if (!M) return;
+  opt = opt || {};
+  const W = M.W, H = M.H;
+  const X = x => ox + x * q;
+  const Y = y => oy + y * q;
+  const bw = W * q, bh = H * q;
+
+  // 底板
+  g.save();
+  if (opt.ui) {
+    g.shadowColor = 'rgba(22,42,78,.12)';
+    g.shadowBlur = 20; g.shadowOffsetY = 5;
+  }
+  g.fillStyle = '#fcfdff';
+  rr(g, X(0), Y(0), bw, bh, Math.min(8, q));
+  g.fill();
+  g.restore();
+  g.strokeStyle = 'rgba(160,178,203,.55)';
+  g.lineWidth = Math.max(0.8, q * 0.06);
+  rr(g, X(0), Y(0), bw, bh, Math.min(8, q));
+  g.stroke();
+
+  // 底板拼缝（乐高 32×32 底板 = 25.6 cm，一块一块拼起来）
+  g.save();
+  g.strokeStyle = 'rgba(120,145,180,.55)';
+  g.lineWidth = Math.max(1, q * 0.14);
+  for (let x = 32; x < W; x += 32) {
+    g.beginPath(); g.moveTo(X(x), Y(0)); g.lineTo(X(x), Y(H)); g.stroke();
+  }
+  for (let y = 32; y < H; y += 32) {
+    g.beginPath(); g.moveTo(X(0), Y(y)); g.lineTo(X(W), Y(y)); g.stroke();
+  }
+  g.restore();
+
+  // 文字底稿
+  if (opt.ghost) {
+    g.fillStyle = 'rgba(47,111,235,.085)';
+    for (let y = 0; y < H; y++) {
+      let run = -1;
+      for (let x = 0; x <= W; x++) {
+        const on = x < W && M.grid[y * W + x];
+        if (on && run < 0) run = x;
+        if (!on && run >= 0) {
+          g.fillRect(X(run), Y(y), (x - run) * q, q);
+          run = -1;
+        }
+      }
+    }
+  }
+
+  // 砖块
+  const pad = Math.max(0.35, q * 0.045);
+  for (const b of M.bricks) {
+    const x = X(b.x) + pad, y = Y(b.y) + pad;
+    const w = b.w * q - pad * 2, h = b.h * q - pad * 2;
+    if (w <= 0 || h <= 0) continue;
+    const rad = Math.min(Math.min(w, h) * 0.26, q * 0.5);
+    g.fillStyle = brickColor(b);
+    rr(g, x, y, w, h, rad);
+    g.fill();
+    // 顶边高光
+    if (h > 9) {
+      g.fillStyle = 'rgba(255,255,255,.26)';
+      g.fillRect(x + Math.min(3, w * .2), y + Math.min(2, h * .16), w - Math.min(6, w * .4), Math.max(1, h * .12));
+    }
+    g.strokeStyle = 'rgba(20,38,66,.22)';
+    g.lineWidth = Math.max(0.4, q * 0.028);
+    rr(g, x, y, w, h, rad);
+    g.stroke();
+  }
+
+  // 缺口格（所选砖型铺不满的笔画位，红虚线标出）
+  if (M.occ) {
+    g.save();
+    g.fillStyle = 'rgba(255,124,74,.20)';
+    g.strokeStyle = 'rgba(214,92,54,.8)';
+    g.lineWidth = Math.max(0.8, q * 0.05);
+    for (let y = 0; y < H; y++) {
+      for (let x = 0; x < W; x++) {
+        const i = y * W + x;
+        if (!M.grid[i] || M.occ[i]) continue;
+        g.fillRect(X(x), Y(y), q, q);
+        g.strokeRect(X(x) + 0.5, Y(y) + 0.5, Math.max(1, q - 1), Math.max(1, q - 1));
+        if (q >= 9) {
+          g.beginPath();
+          g.moveTo(X(x) + q * 0.30, Y(y) + q * 0.30); g.lineTo(X(x) + q * 0.70, Y(y) + q * 0.70);
+          g.moveTo(X(x) + q * 0.70, Y(y) + q * 0.30); g.lineTo(X(x) + q * 0.30, Y(y) + q * 0.70);
+          g.stroke();
+        }
+      }
+    }
+    g.restore();
+  }
+
+  // 乐高凸点（每颗粒一个 stud）
+  if (opt.studs !== false && q >= 6) {
+    const r0 = q * 0.17;
+    g.save();
+    for (const b of M.bricks) {
+      for (let j = 0; j < b.h; j++) {
+        for (let i = 0; i < b.w; i++) {
+          const cx = X(b.x + i) + q / 2, cy = Y(b.y + j) + q / 2;
+          g.beginPath(); g.arc(cx, cy, r0, 0, Math.PI * 2);
+          g.fillStyle = 'rgba(255,255,255,.30)'; g.fill();
+          g.strokeStyle = 'rgba(18,34,58,.13)'; g.lineWidth = Math.max(0.6, q * 0.02); g.stroke();
+        }
+      }
+    }
+    g.restore();
+  }
+
+  // 网格
+  if (opt.grid && q >= 4.5) {
+    g.save();
+    g.strokeStyle = 'rgba(96,120,155,.16)';
+    g.lineWidth = Math.max(0.4, q * 0.028);
+    g.beginPath();
+    for (let x = 1; x < W; x++) { g.moveTo(X(x), Y(0)); g.lineTo(X(x), Y(H)); }
+    for (let y = 1; y < H; y++) { g.moveTo(X(0), Y(y)); g.lineTo(X(W), Y(y)); }
+    g.stroke();
+    g.restore();
+  }
+
+  // 编号
+  if (opt.num) {
+    const fs = clamp(q * 0.5, 7, 15);
+    g.save();
+    g.font = '600 ' + fs.toFixed(1) + 'px "Microsoft YaHei",sans-serif';
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillStyle = 'rgba(16,36,64,.62)';
+    for (let i = 0; i < M.bricks.length; i++) {
+      const b = M.bricks[i];
+      const w = b.w * q, h = b.h * q;
+      if (w < fs * 1.7 || h < fs * 1.5) continue;
+      g.fillText(String(i + 1), X(b.x) + w / 2, Y(b.y) + h / 2 + fs * 0.04);
+    }
+    g.restore();
+  }
+
+  // 坐标轴（0,0 在左下角）
+  const oX = X(0), oY = Y(H);
+  g.save();
+  g.strokeStyle = 'rgba(47,111,235,.55)';
+  g.lineWidth = Math.max(1, q * 0.1);
+  const ax = Math.min(bw * 0.16, 52), ay = Math.min(bh * 0.16, 52);
+  g.beginPath(); g.moveTo(oX, oY); g.lineTo(oX + ax, oY); g.stroke();
+  g.beginPath(); g.moveTo(oX, oY); g.lineTo(oX, oY - ay); g.stroke();
+  g.fillStyle = 'rgba(47,111,235,.55)';
+  g.beginPath(); g.moveTo(oX + ax + q * .7, oY); g.lineTo(oX + ax, oY - q * .45); g.lineTo(oX + ax, oY + q * .45); g.closePath(); g.fill();
+  g.beginPath(); g.moveTo(oX, oY - ay - q * .7); g.lineTo(oX - q * .45, oY - ay); g.lineTo(oX + q * .45, oY - ay); g.closePath(); g.fill();
+  g.fillStyle = '#2f6feb';
+  g.beginPath(); g.arc(oX, oY, Math.max(2.6, q * 0.3), 0, 7); g.fill();
+  {
+    const fsz = clamp(q * 0.85, 11, 14);
+    g.font = '600 ' + fsz + 'px "Microsoft YaHei",sans-serif';
+    g.textAlign = 'left'; g.textBaseline = 'top';
+    g.fillText('0,0', oX + 4, oY + 5);
+    g.font = '500 ' + clamp(q * 0.7, 10, 12) + 'px "Microsoft YaHei",sans-serif';
+    g.fillStyle = 'rgba(47,111,235,.7)';
+    g.fillText('X', oX + ax + q * 1.4, oY - fsz * 0.42);
+    g.fillText('Y', oX - fsz * 0.95, oY - ay - q * 1.2 - fsz * 0.6);
+  }
+  g.restore();
+
+  // 选中高亮
+  if (opt.ui && S.sel >= 0 && M.bricks[S.sel]) {
+    const b = M.bricks[S.sel];
+    g.save();
+    g.strokeStyle = '#ff7a45';
+    g.lineWidth = Math.max(2, q * 0.13);
+    rr(g, X(b.x) - 1, Y(b.y) - 1, b.w * q + 2, b.h * q + 2, Math.min(6, q * 0.4));
+    g.stroke();
+    g.restore();
+  }
+}
+
+function draw() {
+  const c = $('cv');
+  const dpr = window.devicePixelRatio || 1;
+  const w = c.clientWidth, h = c.clientHeight;
+  if (!w || !h) return;
+  const W = Math.round(w * dpr), H = Math.round(h * dpr);
+  if (c.width !== W || c.height !== H) { c.width = W; c.height = H; }
+  const g = c.getContext('2d');
+  g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  g.clearRect(0, 0, w, h);
+  g.fillStyle = '#f2f5f9';
+  g.fillRect(0, 0, w, h);
+
+  if (!V.init) fitView();
+
+  if (!M) {
+    g.fillStyle = '#9aa6ba';
+    g.font = '500 14px "Microsoft YaHei",sans-serif';
+    g.textAlign = 'center';
+    g.fillText('输入文字后这里会显示砖块拼接方案', w / 2, h / 2);
+    $('selInfo').style.display = 'none';
+    return;
+  }
+  drawBoard(g, V.q, V.ox, V.oy, {ghost: S.showGhost, num: S.showNum, grid: S.showGrid, studs: S.stud, ui: true});
+  updateSelInfo();
+}
+
+function updateSelInfo() {
+  const box = $('selInfo');
+  if (!M || S.sel < 0 || !M.bricks[S.sel]) { box.style.display = 'none'; return; }
+  const b = M.bricks[S.sel];
+  const ux = b.x, uy = M.H - (b.y + b.h);          // 左下角坐标（颗粒，Y 向上）
+  const cx = M.W - b.x - b.w;
+  box.style.display = 'block';
+  box.innerHTML =
+    '<div class="t"><i style="background:' + brickColor(b) + '"></i>第 ' + (S.sel + 1) + ' 块 · ' + b.spec.name + ' 砖' + (b.rot ? '（竖放）' : '') + '</div>' +
+    '<div><span class="k">砖尺寸</span> <b>' + brickCm(b.spec) + '</b> · 砖高 ' + BRICK_H_CM + ' cm</div>' +
+    '<div><span class="k">左下角</span> <b>X ' + ux + '，Y ' + uy + '</b> 颗粒</div>' +
+    '<div><span class="k">实际位置</span> ' + fmt2(ux * CM_PER_STUD) + ' , ' + fmt2(uy * CM_PER_STUD) + ' cm</div>' +
+    '<div><span class="k">距右边</span> ' + cx + ' 颗粒 · <span class="k">距顶</span> ' + b.y + ' 颗粒</div>' +
+    '<div><span class="k">覆盖</span> ' + b.w + '×' + b.h + ' = ' + (b.w * b.h) + ' 颗粒</div>';
+}
+
+/* ========================= 导出 ========================= */
+function stamp() {
+  const d = new Date();
+  const p = n => String(n).padStart(2, '0');
+  return d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + '_' + p(d.getHours()) + p(d.getMinutes());
+}
+
+function listText() {
+  if (!M || !M.stats) return '';
+  const st = M.stats;
+  const lines = [];
+  lines.push('积木拼字清单 · 「' + (S.text || '') + '」');
+  lines.push('底板 ' + M.W + ' × ' + M.H + ' 颗粒（' + fmt2(M.W * CM_PER_STUD) + ' × ' + fmt2(M.H * CM_PER_STUD) + ' cm）');
+  lines.push('字高 ' + M.rowsUsed + ' 颗粒 · 共 ' + st.total + ' 块砖 · 笔画铺满 ' +
+    (st.pen ? (st.fill * 100).toFixed(1) : '0') + '%（' + st.cover + ' / ' + st.pen + ' 颗粒）· 占整板 ' + (st.ratio * 100).toFixed(1) + '%');
+  if (st.gaps) lines.push('！缺口 ' + st.gaps + ' 格（图上红色 ✕）：所选砖型覆盖不了，1 格宽的笔画最小只能放 1×1');
+  lines.push('');
+  for (const k of SPEC_ORDER) {
+    if (!st.by[k]) continue;
+    lines.push('· ' + SPECS[k].name + ' 砖（' + brickCm(SPECS[k]) + '）：' + st.by[k] + ' 块');
+  }
+  lines.push('');
+  lines.push('坐标说明：0,0 在底板左下角，X 向右、Y 向上；乐高标准砖 1 颗粒 = 8 mm、砖高 9.6 mm');
+  return lines.join('\n');
+}
+
+function downloadCanvas(cv, name) {
+  const done = () => toast('已导出 ' + name);
+  if (cv.toBlob) {
+    cv.toBlob(b => {
+      if (!b) { toast('导出失败'); return; }
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(b);
+      a.download = name;
+      document.body.appendChild(a); a.click();
+      setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
+      done();
+    }, 'image/png');
+  } else {
+    const a = document.createElement('a');
+    a.href = cv.toDataURL('image/png');
+    a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    done();
+  }
+}
+
+function buildPng() {
+  if (!M || !M.stats) return null;
+  const q = clamp(Math.floor(1560 / M.W), 6, 26);
+  const padX = 56, padTop = 140, padBot = 40;
+  const bw = M.W * q, bh = M.H * q;
+  const rowsK = SPEC_ORDER.filter(k => M.stats.by[k] > 0);
+  const rowH = 30;
+  const tblH = 30 + rowsK.length * rowH + 58;
+  const cw = bw + padX * 2;
+  const ch = padTop + bh + 40 + tblH + padBot;
+
+  const cv = document.createElement('canvas');
+  cv.width = cw; cv.height = ch;
+  const g = cv.getContext('2d');
+  g.fillStyle = '#fff'; g.fillRect(0, 0, cw, ch);
+  g.textBaseline = 'alphabetic'; g.textAlign = 'left';
+
+  // 标题
+  g.fillStyle = '#16202f';
+  g.font = '700 27px "Microsoft YaHei",sans-serif';
+  g.fillText('积木拼字方案', padX, 56);
+  g.textAlign = 'right';
+  g.fillStyle = '#8a94a6';
+  g.font = '400 14px "Microsoft YaHei",sans-serif';
+  g.fillText('底板 ' + M.W + '×' + M.H + ' 颗粒　｜　' + fmt2(M.W * CM_PER_STUD) + '×' + fmt2(M.H * CM_PER_STUD) + ' cm　｜　' +
+    (Math.ceil(M.W / 32) * Math.ceil(M.H / 32)) + ' 块 32×32 底板', cw - padX, 56);
+  g.textAlign = 'left';
+  g.fillStyle = '#16202f';
+  g.font = '600 22px "Microsoft YaHei",sans-serif';
+  const titleStr = '「' + (S.text || '') + '」';
+  g.fillText(titleStr, padX, 96);
+  const txtW = g.measureText(titleStr).width;
+  g.fillStyle = '#5b6678';
+  g.font = '400 13.5px "Microsoft YaHei",sans-serif';
+  g.fillText('字高 ' + M.rowsUsed + ' 颗粒（' + fmt2(M.rowsUsed * CM_PER_STUD) + ' cm）　·　共 ' + M.stats.total +
+    ' 块砖　·　笔画铺满 ' + (M.stats.pen ? (M.stats.fill * 100).toFixed(1) : '0') + '%' +
+    (M.stats.gaps ? '　·　缺口 ' + M.stats.gaps + ' 格（红色 ✕）' : '') +
+    '　·　占整板 ' + (M.stats.ratio * 100).toFixed(1) + '%',
+    padX + Math.min(txtW + 20, Math.max(180, bw * 0.4)), 94);
+  g.strokeStyle = '#e8eef7'; g.lineWidth = 1.5;
+  g.beginPath(); g.moveTo(padX, 112); g.lineTo(cw - padX, 112); g.stroke();
+
+  // 板
+  drawBoard(g, q, padX, padTop, {ghost: false, num: S.showNum, grid: S.showGrid, studs: S.stud, ui: false});
+
+  // 清单
+  let ty = padTop + bh + 46;
+  g.fillStyle = '#16202f';
+  g.font = '700 17px "Microsoft YaHei",sans-serif';
+  g.fillText('用料清单', padX, ty);
+  ty += 14;
+  const cols = [padX, padX + 215, padX + 340, padX + 565];
+  g.fillStyle = '#f7fafd';
+  g.fillRect(padX, ty, bw, 30);
+  g.fillStyle = '#7b8698';
+  g.font = '600 12px "Microsoft YaHei",sans-serif';
+  ['规格', '数量', '覆盖颗粒', '占已覆盖'].forEach((t, i) => g.fillText(t, cols[i] + 10, ty + 20));
+  ty += 30;
+  g.font = '400 13px "Microsoft YaHei",sans-serif';
+  for (const k of rowsK) {
+    const sp = SPECS[k], n = M.stats.by[k], cells = n * sp.n;
+    g.fillStyle = sp.color;
+    rr(g, cols[0] + 10, ty + 8, 14, 14, 3); g.fill();
+    g.fillStyle = '#33405a';
+    g.fillText(sp.name + ' 砖　' + brickCm(sp), cols[0] + 32, ty + 20);
+    g.fillStyle = '#16202f';
+    g.font = '600 13px "Microsoft YaHei",sans-serif';
+    g.fillText(n + ' 块', cols[1] + 10, ty + 20);
+    g.font = '400 13px "Microsoft YaHei",sans-serif';
+    g.fillStyle = '#33405a';
+    g.fillText(cells + ' 颗粒', cols[2] + 10, ty + 20);
+    g.fillStyle = '#5b6678';
+    g.fillText((cells / M.stats.cover * 100).toFixed(1) + '%', cols[3] + 10, ty + 20);
+    ty += rowH;
+    g.strokeStyle = '#f0f4fa'; g.lineWidth = 1;
+    g.beginPath(); g.moveTo(padX, ty); g.lineTo(padX + bw, ty); g.stroke();
+  }
+  ty += 10;
+  g.fillStyle = '#33405a';
+  g.font = '600 13px "Microsoft YaHei",sans-serif';
+  g.fillText('合计　' + M.stats.total + ' 块　·　' + M.stats.cover + ' 颗粒', padX + 10, ty + 16);
+  g.fillStyle = '#8a94a6';
+  g.font = '400 12.5px "Microsoft YaHei",sans-serif';
+  g.fillText('底板空余　' + (M.stats.cells - M.stats.cover) + ' 颗粒（' + ((1 - M.stats.ratio) * 100).toFixed(1) + '%）', padX + 420, ty + 16);
+
+  // 页脚
+  g.fillStyle = '#a3acbc';
+  g.font = '400 12px "Microsoft YaHei",sans-serif';
+  g.fillText(new Date().toLocaleDateString('zh-CN') + ' 生成　·　0,0 在底板左下角，X 向右、Y 向上　·　乐高标准砖：1 颗粒 = 8 mm，砖高 9.6 mm', padX, ch - 18);
+
+  return cv;
+}
+
+function exportPng() {
+  const cv = buildPng();
+  if (!cv) { toast('还没有可导出的方案'); return; }
+  downloadCanvas(cv, '积木拼字_' + (S.text || '方案').replace(/[\\/:*?"<>|]/g, '') + '_' + stamp() + '.png');
+}
+
+/* ========================= 交互 ========================= */
+function toast(msg, ms) {
+  const t = $('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => t.classList.remove('show'), ms || 2200);
+}
+
+let _timer = null;
+function schedule() {
+  clearTimeout(_timer);
+  _timer = setTimeout(rebuild, 180);
+}
+
+function bindSide() {
+  // 文字
+  $('i-text').addEventListener('input', e => { S.text = e.target.value; schedule(); });
+  $('symRow').addEventListener('click', e => {
+    const s = e.target.closest('.chip');
+    if (!s) return;
+    const ta = $('i-text');
+    ta.value += s.dataset.s;
+    ta.dispatchEvent(new Event('input'));
+  });
+
+  $('i-font').addEventListener('change', e => { S.font = e.target.value; schedule(); });
+  $('i-digit').addEventListener('change', e => {
+    S.digit = e.target.value;
+    $('i-font').disabled = (S.digit !== 'font');
+    $('i-weight').disabled = (S.digit !== 'seg');
+    $('i-thr').disabled = $('i-bold').disabled = $('i-dilate').disabled = (S.digit !== 'font');
+    rebuild();
+  });
+  $('i-weight').addEventListener('change', e => { S.segWeight = e.target.value; rebuild(); });
+  $('i-cell').addEventListener('change', e => {
+    S.cellH = clamp(parseInt(e.target.value) || 16, 5, 40);
+    e.target.value = S.cellH;
+    schedule();
+  });
+  $('i-cellAuto').addEventListener('change', e => {
+    S.cellAuto = e.target.checked;
+    $('i-cell').disabled = S.cellAuto;
+    $('i-min').disabled = !S.cellAuto;
+    rebuild();
+  });
+  $('i-min').addEventListener('change', e => {
+    S.minRows = clamp(parseInt(e.target.value) || 10, 5, 40);
+    e.target.value = S.minRows;
+    rebuild();
+  });
+  $('i-track').addEventListener('change', e => {
+    S.track = clamp(parseInt(e.target.value) || 0, 0, 8);
+    e.target.value = S.track;
+    schedule();
+  });
+  $('i-thr').addEventListener('input', e => {
+    S.thr = (+e.target.value) / 100;
+    $('vThr').textContent = S.thr.toFixed(2);
+    schedule();
+  });
+  $('i-bold').addEventListener('change', e => { S.bold = e.target.checked; schedule(); });
+  $('i-dilate').addEventListener('change', e => { S.dilate = e.target.checked; schedule(); });
+  $('i-wrap').addEventListener('change', e => { S.wrapMode = e.target.value; rebuild(); });
+
+  // 底板
+  const setPlate = (w, h) => {    S.plateW = clamp(w, 8, 320);
+    S.plateH = clamp(h, 8, 256);
+    $('i-pw').value = S.plateW;
+    $('i-ph').value = S.plateH;
+    $('cmSize').textContent = fmt2(S.plateW * CM_PER_STUD) + ' × ' + fmt2(S.plateH * CM_PER_STUD) + ' cm · ' +
+      (Math.ceil(S.plateW / 32) * Math.ceil(S.plateH / 32)) + ' 块 32×32 底板';
+    if ($('presets')) [...$('presets').children].forEach(b => {
+      b.classList.toggle('on', +b.dataset.w === S.plateW && +b.dataset.h === S.plateH);
+    });
+    const pkey = (S.plateW / 32) + 'x' + (S.plateH / 32);
+    const sel = $('i-plateN');
+    sel.value = [...sel.options].some(o => o.value === pkey) ? pkey : 'custom';
+    rebuild();
+    fitView();
+    draw();
+  };
+  $('i-pw').addEventListener('change', e => setPlate(parseInt(e.target.value) || 64, S.plateH));
+  $('i-ph').addEventListener('change', e => setPlate(S.plateW, parseInt(e.target.value) || 32));
+  if ($('presets')) $('presets').addEventListener('click', e => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    setPlate(+b.dataset.w, +b.dataset.h);
+  });
+  // 底板拼数（每块按 32×32 = 25.6 cm 计）
+  $('i-plateN').addEventListener('change', e => {
+    const v = e.target.value;
+    if (v === 'custom') return;
+    const m = v.split('x');
+    const nx = parseFloat(m[0]) || 2, ny = parseFloat(m[1]) || 1;
+    setPlate(Math.round(nx * 32), Math.round(ny * 32));
+    toast('底板 ' + (nx * ny) + ' 块 = ' +
+      fmt2(S.plateW * CM_PER_STUD) + ' × ' + fmt2(S.plateH * CM_PER_STUD) + ' cm（' + S.plateW + '×' + S.plateH + ' 颗粒）');
+  });
+  // 导入「积木底板排版工具」导出的 JSON，按它的墙尺寸铺板
+  $('btnImp').addEventListener('click', () => $('i-imp').click());
+  $('i-imp').addEventListener('change', e => {
+    const f = e.target.files && e.target.files[0];
+    e.target.value = '';
+    if (!f) return;
+    const rd = new FileReader();
+    rd.onload = () => {
+      let o = null;
+      try { o = JSON.parse(String(rd.result)); } catch (err) { o = null; }
+      if (!o || typeof o !== 'object') { toast('这个文件不是 JSON 方案，导入失败'); return; }
+      const wall = o.wall || {};
+      const wcm = +(wall.w || wall.width || o.wallW || 0);
+      const hcm = +(wall.h || wall.height || o.wallH || 0);
+      if (!wcm || !hcm) { toast('JSON 里没找到墙的宽高 —— 请用「积木底板排版工具」导出的方案文件'); return; }
+      const pw = clamp(Math.round(wcm / CM_PER_STUD), 8, 320);
+      const ph = clamp(Math.round(hcm / CM_PER_STUD), 8, 256);
+      setPlate(pw, ph);
+      const poly = wall.shape && wall.shape !== 'rect';
+      toast('已导入' + (o.name ? '「' + o.name + '」' : '') + '：墙 ' + fmt2(wcm) + ' × ' + fmt2(hcm) + ' cm → ' +
+        pw + ' × ' + ph + ' 颗粒' + (poly ? '（非矩形墙按外接矩形铺）' : ''));
+    };
+    rd.readAsText(f);
+  });
+
+  // 砖型
+  const row = $('brickRow');
+  row.innerHTML = SPEC_ORDER.map(k => {
+    const sp = SPECS[k];
+    return '<div class="brickBtn' + (S.use[k] ? ' on' : '') + '" data-k="' + k + '">' +
+      '<div class="mini" style="grid-template-columns:repeat(' + sp.w + ',1fr);width:' + (sp.w * 6) + 'px">' +
+      Array.from({length: sp.w * sp.h}).map(() => '<i style="height:6px;background:' + sp.color + '"></i>').join('') +
+      '</div><div class="nm">' + sp.name + (sp.long ? '<em>长</em>' : '') + '</div>' +
+      '<div class="cm2">' + brickCm(sp) + '</div></div>';
+  }).join('');
+  row.addEventListener('click', e => {
+    const b = e.target.closest('.brickBtn');
+    if (!b) return;
+    const k = b.dataset.k;
+    const onCount = SPEC_ORDER.filter(x => S.use[x]).length;
+    if (S.use[k] && onCount <= 1) { toast('至少保留一种砖型'); return; }
+    S.use[k] = !S.use[k];
+    b.classList.toggle('on', S.use[k]);
+    rebuild();
+  });
+
+  $('i-method').addEventListener('change', e => { S.method = e.target.value; rebuild(); });
+  $('i-snap').addEventListener('change', e => {
+    S.snap = e.target.checked;
+    if (S.snap && snapK() < 2) toast('当前砖型里有 1 格宽的砖，吸附不起作用');
+    rebuild();
+  });
+
+  // 显示
+  $('i-grid').addEventListener('change', e => { S.showGrid = e.target.checked; draw(); });
+  $('i-stud').addEventListener('change', e => { S.stud = e.target.checked; draw(); });
+  $('i-ghost').addEventListener('change', e => { S.showGhost = e.target.checked; draw(); });
+  $('i-num').addEventListener('change', e => { S.showNum = e.target.checked; draw(); });
+  $('i-mono').addEventListener('change', e => { S.mono = e.target.checked; draw(); });
+  $('i-pal').addEventListener('change', e => { S.pal = e.target.value; draw(); });
+  $('i-weight').disabled = (S.digit !== 'seg');
+  $('i-font').disabled = (S.digit !== 'font');
+  $('i-thr').disabled = $('i-bold').disabled = $('i-dilate').disabled = (S.digit !== 'font');
+  $('i-min').disabled = !S.cellAuto;
+}
+
+function bindTop() {
+  $('btnFit').addEventListener('click', () => { fitView(); draw(); updateZoomLabel(); });
+  $('zIn').addEventListener('click', () => zoomAt(1.22));
+  $('zOut').addEventListener('click', () => zoomAt(1 / 1.22));
+  $('btnPng').addEventListener('click', exportPng);
+  // 手机上收起/展开下面的参数面板，让画布占满一屏
+  $('btnPanel').addEventListener('click', () => {
+    const closed = document.body.classList.toggle('panelClosed');
+    $('btnPanel').textContent = closed ? '☰ 展开' : '☰ 参数';
+    // 布局变了，等一帧再重算画布尺寸并居中
+    requestAnimationFrame(() => { fitView(); draw(); updateZoomLabel(); });
+  });
+  $('btnCopy').addEventListener('click', () => {
+    if (!M) { toast('还没有可复制的方案'); return; }
+    const txt = listText();
+    const done = () => toast('清单已复制到剪贴板');
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).then(done, () => fallbackCopy(txt, done));
+    } else fallbackCopy(txt, done);
+  });
+}
+function fallbackCopy(txt, done) {
+  const ta = document.createElement('textarea');
+  ta.value = txt;
+  ta.style.cssText = 'position:fixed;left:-9999px';
+  document.body.appendChild(ta); ta.select();
+  try { document.execCommand('copy'); done(); } catch (e) { toast('复制失败，请手动选择'); }
+  ta.remove();
+}
+
+function zoomAt(k) {
+  const c = $('cv');
+  const w = c.clientWidth, h = c.clientHeight;
+  const cx = w / 2, cy = h / 2;
+  const gx = (cx - V.ox) / V.q, gy = (cy - V.oy) / V.q;
+  const nq = clamp(V.q * k, 1.2, 46);
+  V.ox = cx - gx * nq; V.oy = cy - gy * nq; V.q = nq; V.init = true;
+  draw(); updateZoomLabel();
+}
+
+function hitBrick(gx, gy) {
+  if (!M) return -1;
+  const x = Math.floor(gx), y = Math.floor(gy);
+  if (x < 0 || y < 0 || x >= M.W || y >= M.H) return -1;
+  for (let i = M.bricks.length - 1; i >= 0; i--) {
+    const b = M.bricks[i];
+    if (x >= b.x && x < b.x + b.w && y >= b.y && y < b.y + b.h) return i;
+  }
+  return -1;
+}
+
+function bindCanvas() {
+  const c = $('cv');
+  let drag = null;
+  let pinch = null;
+  let lastTap = 0;
+  const pts = new Map();
+
+  c.addEventListener('wheel', e => {
+    e.preventDefault();
+    if (!M) return;
+    const r = c.getBoundingClientRect();
+    const mx = e.clientX - r.left, my = e.clientY - r.top;
+    const gx = (mx - V.ox) / V.q, gy = (my - V.oy) / V.q;
+    const nq = clamp(V.q * Math.exp(-e.deltaY * 0.0016), 1.2, 46);
+    V.ox = mx - gx * nq; V.oy = my - gy * nq; V.q = nq; V.init = true;
+    draw(); updateZoomLabel();
+  }, {passive: false});
+
+  // 两根手指的间距与中点（触屏双指缩放用）
+  const twoPt = () => {
+    const a = Array.from(pts.values());
+    const d = Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y) || 1;
+    return {d, mx: (a[0].x + a[1].x) / 2, my: (a[0].y + a[1].y) / 2};
+  };
+
+  c.addEventListener('pointerdown', e => {
+    try { c.setPointerCapture(e.pointerId); } catch (err) {}
+    pts.set(e.pointerId, {x: e.clientX, y: e.clientY});
+    if (pts.size >= 2) {                       // 进入双指缩放
+      drag = null;
+      const t = twoPt(), r = c.getBoundingClientRect();
+      pinch = {d: t.d, q: V.q,
+               gx: (t.mx - r.left - V.ox) / V.q,
+               gy: (t.my - r.top - V.oy) / V.q};
+      return;
+    }
+    drag = {x: e.clientX, y: e.clientY, ox: V.ox, oy: V.oy, moved: false};
+  });
+
+  c.addEventListener('pointermove', e => {
+    if (pts.has(e.pointerId)) pts.set(e.pointerId, {x: e.clientX, y: e.clientY});
+    if (pinch && pts.size >= 2) {
+      const t = twoPt(), r = c.getBoundingClientRect();
+      const nq = clamp(pinch.q * (t.d / pinch.d), 1.2, 46);
+      V.q = nq;
+      V.ox = (t.mx - r.left) - pinch.gx * nq;
+      V.oy = (t.my - r.top) - pinch.gy * nq;
+      V.init = true; draw(); updateZoomLabel();
+      return;
+    }
+    if (!drag) return;
+    const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+    if (!drag.moved && (Math.abs(dx) > 3 || Math.abs(dy) > 3)) drag.moved = true;
+    if (drag.moved) {
+      V.ox = drag.ox + dx; V.oy = drag.oy + dy; V.init = true;
+      draw();
+    }
+  });
+
+  c.addEventListener('pointerup', e => {
+    pts.delete(e.pointerId);
+    if (pts.size < 2) pinch = null;
+    if (!drag) return;
+    if (!drag.moved && M) {
+      const now = Date.now();
+      const isDouble = (e.pointerType === 'touch' && now - lastTap < 320);
+      lastTap = isDouble ? 0 : now;
+      if (isDouble) { fitView(); draw(); updateZoomLabel(); drag = null; return; }
+      const r = c.getBoundingClientRect();
+      const gx = (e.clientX - r.left - V.ox) / V.q;
+      const gy = (e.clientY - r.top - V.oy) / V.q;
+      S.sel = hitBrick(gx, gy);
+      draw();
+    }
+    drag = null;
+  });
+  c.addEventListener('pointercancel', e => {
+    pts.delete(e.pointerId);
+    if (pts.size < 2) pinch = null;
+    drag = null;
+  });
+  c.addEventListener('dblclick', () => { fitView(); draw(); updateZoomLabel(); });
+}
+
+/* ========================= 启动 ========================= */
+function init() {
+  bindSide();
+  bindTop();
+  bindCanvas();
+  // 触屏换一套操作提示
+  const isTouchNarrow = () => window.matchMedia('(max-width: 820px)').matches;
+  const fixHint = () => {
+    $('hintBar').textContent = isTouchNarrow()
+      ? '双指缩放 · 单指拖动 · 点砖块看规格 · 双击复位'
+      : '滚轮缩放 · 拖动平移 · 点砖块看规格和坐标（0,0 在左下角）';
+    // 小屏按钮文字缩短，避免换行把画布挤小
+    $('btnFit').textContent = isTouchNarrow() ? '适应' : '适应窗口';
+    $('btnPng').textContent = isTouchNarrow() ? '导出' : '导出 PNG';
+    $('btnCopy').textContent = isTouchNarrow() ? '清单' : '复制清单';
+  };
+  fixHint();
+  let lastNarrow = isTouchNarrow();
+  if (lastNarrow) setTimeout(() => toast('双指缩放 · 单指拖动 · 双击复位', 4200), 600);
+  window.addEventListener('resize', () => {
+    draw();
+    if (isTouchNarrow() !== lastNarrow) { lastNarrow = isTouchNarrow(); fixHint(); }
+  });
+  window.addEventListener('orientationchange', () => {
+    setTimeout(() => { fitView(); draw(); updateZoomLabel(); }, 220);
+  });
+  rebuild();
+  fitView();
+  draw();
+  updateZoomLabel();
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', init);
+} else {
+  init();
+}
+
+// 便于调试
+window.__jimu = {
+  S,
+  get M() { return M; },
+  rebuild, draw, fitView, exportPng, buildPng, listText
+};
+})();
+</script>
+</body>
+</html>
